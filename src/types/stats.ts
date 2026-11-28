@@ -4,6 +4,8 @@ export interface AnomalyRecord {
   entityId: number;
   sectorId: number;
   tier: AnomalyTier;
+  /** Starting power, replaced by the final power once it leaves the grid. */
+  power: number;
   /** How it left the grid; empty while it is still there. */
   fate: string;
 }

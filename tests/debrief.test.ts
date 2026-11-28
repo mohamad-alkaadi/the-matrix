@@ -62,7 +62,7 @@ test('a gold candidate who later manifests is revealed by tier', () => {
   const sim = deployed(1);
   const { state } = sim.context;
   const id = reveal(sim);
-  state.stats.anomalies.push({ entityId: id, sectorId: 1, tier: 'prime', fate: '' });
+  state.stats.anomalies.push({ entityId: id, sectorId: 1, tier: 'prime', power: 100, fate: '' });
   state.phase = 'won';
   assert.match(view(sim), /S1 INT 3 cap 44: PRIME NEO/);
 });
@@ -80,7 +80,7 @@ test('debrief rows fit an 80 column terminal', () => {
   const sim = deployed(1);
   const { stats } = sim.context.state;
   for (let i = 0; i < 6; i++) {
-    stats.anomalies.push({ entityId: i, sectorId: 10, tier: 'falseProphet', fate: 'faded as the resistance ended' });
+    stats.anomalies.push({ entityId: i, sectorId: 10, tier: 'falseProphet', power: 79, fate: 'faded as the resistance ended' });
     stats.candidates.push({ entityId: i, sectorId: 10, intelligence: 10, capability: 95 });
   }
   sim.context.state.phase = 'won';
@@ -94,7 +94,7 @@ test('no tier name reaches the command view during play', () => {
   for (const tier of ['falseProphet', 'standard', 'prime'] as const) {
     const sim = deployed(2);
     manifestAnomaly(sim.context, tier, 2);
-    assert.match(view(sim), /ANOMALY UNVERIFIED in sector 2.*\[F\]/);
+    assert.match(view(sim), /ANOMALY UNVERIFIED in sector 2 +signal/);
     destroyAnomaly(sim.context, 'fell in a system clash');
     assert.match(view(sim), /UNVERIFIED anomaly fell in a system clash/);
     assert.doesNotMatch(view(sim), /False Prophet|Standard Neo|Prime Neo/i);
@@ -107,8 +107,8 @@ test('the debrief reveals each tier, power cap and fate', () => {
   destroyAnomaly(sim.context, 'fell in a system clash');
   manifestAnomaly(sim.context, 'standard', 1);
   sim.context.state.phase = 'won';
-  assert.match(view(sim), /S2 +False Prophet +cap 79 +fell in a system clash/);
-  assert.match(view(sim), /S1 +Standard Neo +cap 100 +survived the run/);
+  assert.match(view(sim), /S2 +False Prophet +power 75 +cap 79 +fell in a system clash/);
+  assert.match(view(sim), /S1 +Standard Neo +power 20 +cap 100 +survived the run/);
 });
 
 test('an anomaly lost with the resistance records that fate', () => {
@@ -121,7 +121,7 @@ test('an anomaly lost with the resistance records that fate', () => {
 function crowd(sim: Simulation, count: number): void {
   const { stats } = sim.context.state;
   for (let i = 0; i < count; i++) {
-    stats.anomalies.push({ entityId: i, sectorId: 10, tier: 'standard', fate: 'fell in a system clash' });
+    stats.anomalies.push({ entityId: i, sectorId: 10, tier: 'standard', power: 20, fate: 'fell in a system clash' });
     stats.candidates.push({ entityId: 100 + i, sectorId: 10, intelligence: 10, capability: 95 });
   }
 }
@@ -145,7 +145,7 @@ test('hidden debrief records are counted, not silently dropped', () => {
   crowd(sim, 24);
   sim.context.state.phase = 'won';
   const text = view(sim, 24);
-  const anomalies = text.match(/Standard Neo +cap/g)!.length;
+  const anomalies = text.match(/Standard Neo +power 20 +cap/g)!.length;
   const candidates = text.match(/INT 10 cap 95/g)!.length;
   assert.match(text, new RegExp(`\\.\\.\\. ${24 - anomalies} earlier anomalies`));
   assert.match(text, new RegExp(`\\.\\.\\. ${24 - candidates} more candidates`));

@@ -24,5 +24,5 @@ export const COMMAND_HELP: string[] = [
   'A/D or ←/→ move   W/↑ sprint   S/↓/SPACE freeze in place   ENTER scan, ENTER again recruit',
   'X release target   1-9,0 route squad to sector   E ring payphone   G guard   R recall   P pause   Q quit',
   'B then sector: Signal Scramble   H then sector: Emergency Hardline   (sector 0 means ten)',
-  'F: Code Shockwave (Neo at power 80+) freezes his sector\'s Agents or shatters nearby Smiths',
+  'F: Code Shockwave (AWAKENED anomaly) freezes his sector\'s Agents or shatters nearby Smiths',
 ];

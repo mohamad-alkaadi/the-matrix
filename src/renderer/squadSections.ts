@@ -2,6 +2,7 @@ import { PAYPHONE } from '../config/extraction.ts';
 import { UI } from '../config/palette.ts';
 import { SQUAD } from '../config/rebels.ts';
 import { TICK_RATE } from '../config/simulation.ts';
+import { signalState } from '../entities/anomalyOps.ts';
 import { leaderEntity, oneLeads, rosterSize, squadNoise } from '../entities/squadQueries.ts';
 import type { Anomaly, Member, SimulationState, Squad } from '../types/state.ts';
 import { bar, paint, percent } from './format.ts';
@@ -35,7 +36,7 @@ function payphoneLine(lines: string[], state: SimulationState): void {
 
 function anomalyMemberLine(anomaly: Anomaly): string {
   const place = `sector ${anomaly.sectorId}`.padEnd(10);
-  return `  ${paint(UI.anomaly, 'The One'.padEnd(9))} autonomous ${place} power ${Math.floor(anomaly.power)}`;
+  return `  ${paint(UI.anomaly, 'The One'.padEnd(9))} autonomous ${place} signal ${signalState(anomaly)}`;
 }
 
 function candidateLine(lines: string[], state: SimulationState): void {

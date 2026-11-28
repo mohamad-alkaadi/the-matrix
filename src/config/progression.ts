@@ -7,6 +7,11 @@ export const NEO_PROGRESSION = {
    * TIERS.standard.gain stays 0 so a clash win is not paid twice.
    */
   agentGain: 5,
+  /**
+   * Agents alone cannot lift a Standard Neo past this, which sits below the
+   * breach power. Each decoded sector raises the cap by limboGain.
+   */
+  agentCap: 75,
 } as const;
 
 export const SHOCKWAVE = {

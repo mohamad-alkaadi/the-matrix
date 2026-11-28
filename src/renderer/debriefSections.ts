@@ -22,11 +22,17 @@ function grid(entries: string[], perLine: number, width: number): string[] {
   return rows;
 }
 
-function anomalyRow(record: AnomalyRecord): string {
+/** An anomaly still on the grid is always the newest record: show it live. */
+function finalPower(state: SimulationState, record: AnomalyRecord): number {
+  const live = record === state.stats.anomalies.at(-1) ? state.anomaly : null;
+  return Math.floor(live ? live.power : record.power);
+}
+
+function anomalyRow(state: SimulationState, record: AnomalyRecord): string {
   const rules = TIERS[record.tier];
   const fate = record.fate || 'survived the run';
   return paint(UI.text, `  S${String(record.sectorId).padEnd(3)}${rules.label.padEnd(14)}`
-    + `cap ${String(rules.maxPower).padEnd(4)} ${fate}`);
+    + `power ${String(finalPower(state, record)).padEnd(4)}cap ${String(rules.maxPower).padEnd(4)} ${fate}`);
 }
 
 /** A gold candidate is The One only if that same mind later manifested. */
@@ -50,12 +56,14 @@ function shareRows(room: number, anomalies: number, candidates: number): [number
 }
 
 /** The newest anomalies, led by a count of the ones that did not fit. */
-function recentAnomalies(records: AnomalyRecord[], limit: number): string[] {
+function recentAnomalies(state: SimulationState, limit: number): string[] {
+  const records = state.stats.anomalies;
+  const row = (record: AnomalyRecord): string => anomalyRow(state, record);
   if (records.length === 0) return [paint(UI.dim, '  none manifested')];
-  if (records.length <= limit) return records.map(anomalyRow);
+  if (records.length <= limit) return records.map(row);
   const shown = records.slice(records.length - limit + 1);
   const hidden = records.length - shown.length;
-  return [paint(UI.dim, `  ... ${hidden} earlier anomalies`), ...shown.map(anomalyRow)];
+  return [paint(UI.dim, `  ... ${hidden} earlier anomalies`), ...shown.map(row)];
 }
 
 function fittedCandidates(stats: RunStats, limit: number): string[] {
@@ -80,7 +88,7 @@ export function debriefLines(lines: string[], state: SimulationState, room: numb
   // Four lines are headings and the summary.
   const [first, second] = shareRows(room - 4, stats.anomalies.length || 1, wanted || 1);
   lines.push(paint(UI.title, 'RUN DEBRIEF'), summaryLine(stats));
-  lines.push(paint(UI.anomaly, 'ANOMALIES (true identity, power cap, fate)'));
-  lines.push(...recentAnomalies(stats.anomalies, first));
+  lines.push(paint(UI.anomaly, 'ANOMALIES (true identity, power, cap, fate)'));
+  lines.push(...recentAnomalies(state, first));
   lines.push(paint(UI.warn, 'GOLD CANDIDATES'), ...fittedCandidates(stats, second));
 }

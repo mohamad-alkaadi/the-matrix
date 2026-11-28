@@ -80,8 +80,12 @@ export interface Anomaly {
   sectorId: number;
   entityId: number;
   clashTicks: number;
-  /** Bit per sector id whose fall into Limbo already empowered this anomaly. */
+  /** Bit per sector id whose fall into Limbo this anomaly already felt. */
   decodedMask: number;
+  /** Highest power that defeated Agents can lift a Standard Neo to. */
+  agentCeiling: number;
+  /** Growth witnessed so far; drives the live signal state. */
+  resonance: number;
   shockwaveUnlocked: boolean;
   shockwaveCooldown: number;
 }

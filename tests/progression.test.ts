@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TIERS } from '../src/config/anomaly.ts';
+import { SWARM } from '../src/config/endgame.ts';
 import { NEO_PROGRESSION, SHOCKWAVE } from '../src/config/progression.ts';
 import { seconds } from '../src/config/simulation.ts';
 import { STATUS } from '../src/config/status.ts';
@@ -55,8 +56,10 @@ test('a Standard Neo can climb past the shield power and unlocks the Shockwave',
   const sim = withNeo();
   const { anomaly } = sim.context.state;
   assert.equal(anomaly!.shockwaveUnlocked, false);
+  sim.context.bus.emit('sectorLimbo', { sectorId: 3 });
   for (let i = 0; i < 13; i++) sim.context.bus.emit('agentDefeated', { sectorId: 2 });
-  assert.ok(anomaly!.power >= 85);
+  assert.equal(anomaly!.power, NEO_PROGRESSION.agentCap + NEO_PROGRESSION.limboGain);
+  assert.ok(anomaly!.power >= SWARM.shieldPower);
   assert.equal(anomaly!.shockwaveUnlocked, true);
 });
 
@@ -84,7 +87,7 @@ test('a False Prophet at its cap never unlocks the Shockwave', () => {
   assert.equal(neoColumn(sim).sector.shockTicks, 0);
 });
 
-test('F is refused below power 80 and spends no cooldown', () => {
+test('F is refused before awakening and spends no cooldown', () => {
   assert.equal(parseCommandToken(KEYMAP['f']!)?.action, 'SHOCKWAVE');
   const sim = withNeo();
   press(sim, 'SHOCKWAVE');

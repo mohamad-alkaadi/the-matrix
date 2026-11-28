@@ -22,7 +22,7 @@ export interface SimulationEventMap {
   recruitAttempt: { sectorId: number; entity: Entity; resolved: boolean };
   agentCollision: { sectorId: number; agent: Entity; target: Entity };
   anomalyManifest: { sectorId: number; tier: AnomalyTier };
-  anomalyDestroyed: { sectorId: number };
+  anomalyDestroyed: { sectorId: number; reason: string };
   stabilityThreshold: { stability: number; threshold: number; falling: boolean };
   sectorCollapsed: { sectorId: number };
   smithProtocolStart: { stability: number };

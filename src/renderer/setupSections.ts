@@ -1,7 +1,6 @@
 import { UI } from '../config/palette.ts';
 import { STARTING_PROFILES } from '../config/rebels.ts';
 import type { SimulationState } from '../types/state.ts';
-import { debriefLines } from './debriefSections.ts';
 import { paint } from './format.ts';
 
 function profileLines(lines: string[]): void {
@@ -28,11 +27,8 @@ function outcomeTitle(state: SimulationState): string {
 }
 
 export function outcomeLines(lines: string[], state: SimulationState): void {
-  if (state.phase !== 'won' && state.phase !== 'observer') return;
   const color = state.phase === 'won' ? UI.good : UI.bad;
   const title = outcomeTitle(state);
-  lines.push('', paint(color, `*** ${title} ***`), paint(UI.text, state.outcome));
+  lines.push(paint(color, `*** ${title} ***`), paint(UI.text, state.outcome));
   if (state.phase === 'observer') lines.push(paint(UI.dim, 'Input locked. The Matrix is repairing itself.'));
-  debriefLines(lines, state);
-  lines.push(paint(UI.text, 'Press N to restart or Q to quit.'));
 }

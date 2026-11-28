@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint:lines": "tsx scripts/checkFunctionLength.ts",
     "test": "node --import tsx --test tests/*.test.ts",
+    "soak": "tsx scripts/soakTest.ts",
     "verify": "npm run typecheck && npm run lint:lines && npm test"
   },
   "devDependencies": {

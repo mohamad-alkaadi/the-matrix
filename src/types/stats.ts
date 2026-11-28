@@ -4,6 +4,8 @@ export interface AnomalyRecord {
   entityId: number;
   sectorId: number;
   tier: AnomalyTier;
+  /** How it left the grid; empty while it is still there. */
+  fate: string;
 }
 
 /** A mind the player's scan once revealed in gold. */

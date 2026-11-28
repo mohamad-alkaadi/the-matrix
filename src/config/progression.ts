@@ -2,7 +2,10 @@
 export const NEO_PROGRESSION = {
   /** Granted once per sector that falls into Limbo while this Neo lives. */
   limboGain: 10,
-  /** Granted for every Agent defeated or absorbed in the Neo's sector. */
+  /**
+   * The whole reward for every Agent defeated or absorbed in the Neo's sector;
+   * TIERS.standard.gain stays 0 so a clash win is not paid twice.
+   */
   agentGain: 5,
 } as const;
 

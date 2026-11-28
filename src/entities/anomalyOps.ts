@@ -1,4 +1,4 @@
-import { ANOMALY, TIERS } from '../config/anomaly.ts';
+import { ANOMALY, TIERS, UNVERIFIED_LABEL } from '../config/anomaly.ts';
 import { STATUS } from '../config/status.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
 import type { Anomaly, AnomalyTier } from '../types/state.ts';
@@ -23,7 +23,7 @@ export function manifestAnomaly(context: MechanicContext, tier: AnomalyTier, sec
     tier, sectorId, entityId: entity.id, power: TIERS[tier].startPower, clashTicks: 0,
     decodedMask: 0, shockwaveUnlocked: tier === 'prime', shockwaveCooldown: 0,
   };
-  addLog(context.state, `Anomaly detected in sector ${sectorId}: ${TIERS[tier].label}.`);
+  addLog(context.state, `Anomaly detected in sector ${sectorId}: ${UNVERIFIED_LABEL}.`);
   context.bus.emit('anomalyManifest', { sectorId, tier });
   return true;
 }
@@ -36,6 +36,6 @@ export function destroyAnomaly(context: MechanicContext, reason: string): void {
   if (entity) resetToCivilian(context.state, entity, context.rng);
   context.state.anomaly = null;
   context.state.discovery = 0;
-  addLog(context.state, `${TIERS[anomaly.tier].label} ${reason}.`);
-  context.bus.emit('anomalyDestroyed', { sectorId: anomaly.sectorId });
+  addLog(context.state, `${UNVERIFIED_LABEL} anomaly ${reason}.`);
+  context.bus.emit('anomalyDestroyed', { sectorId: anomaly.sectorId, reason });
 }

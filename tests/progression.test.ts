@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { TIERS } from '../src/config/anomaly.ts';
 import { NEO_PROGRESSION, SHOCKWAVE } from '../src/config/progression.ts';
 import { seconds } from '../src/config/simulation.ts';
 import { STATUS } from '../src/config/status.ts';
@@ -57,6 +58,30 @@ test('a Standard Neo can climb past the shield power and unlocks the Shockwave',
   for (let i = 0; i < 13; i++) sim.context.bus.emit('agentDefeated', { sectorId: 2 });
   assert.ok(anomaly!.power >= 85);
   assert.equal(anomaly!.shockwaveUnlocked, true);
+});
+
+test('a clash win pays a Standard Neo exactly 5 power', () => {
+  const sim = withNeo();
+  const { state } = sim.context;
+  const { sector } = neoColumn(sim);
+  const target = findEntity(sector, state.anomaly!.entityId)!;
+  const agent = sector.entities.find((e) => isCivilian(e))!;
+  turnIntoAgent(agent, false);
+  const start = state.anomaly!.power;
+  sim.context.rng = () => 0;
+  sim.context.bus.emit('agentCollision', { sectorId: 2, agent, target });
+  assert.equal(state.anomaly!.power, start + 5);
+});
+
+test('a False Prophet at its cap never unlocks the Shockwave', () => {
+  const sim = withNeo('falseProphet');
+  const { anomaly } = sim.context.state;
+  for (let i = 0; i < 5; i++) sim.context.bus.emit('agentAbsorbed', { sectorId: 2 });
+  anomaly!.power = TIERS.falseProphet.maxPower;
+  run(sim, 1);
+  press(sim, 'SHOCKWAVE');
+  assert.equal(anomaly!.shockwaveUnlocked, false);
+  assert.equal(neoColumn(sim).sector.shockTicks, 0);
 });
 
 test('F is refused below power 80 and spends no cooldown', () => {

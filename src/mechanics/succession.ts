@@ -1,4 +1,4 @@
-import { TIERS } from '../config/anomaly.ts';
+import { UNVERIFIED_LABEL } from '../config/anomaly.ts';
 import { LEADERSHIP } from '../config/leadership.ts';
 import { destroyAnomaly } from '../entities/anomalyOps.ts';
 import { findEntity } from '../entities/sectorQueries.ts';
@@ -57,7 +57,7 @@ function promote(context: MechanicContext, anomaly: Anomaly): boolean {
 /** A leading One has no one to fall in its place, so it pays in power. */
 function weaken(context: MechanicContext, anomaly: Anomaly): void {
   if (anomaly.tier === 'prime') {
-    addLog(context.state, `${TIERS.prime.label} shrugs off the attack.`);
+    addLog(context.state, `${UNVERIFIED_LABEL} anomaly shrugs off the attack.`);
     return;
   }
   anomaly.power -= LEADERSHIP.casualtyPowerLoss;

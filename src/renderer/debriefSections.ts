@@ -4,7 +4,7 @@ import { RECRUITMENT } from '../config/radar.ts';
 import { UI } from '../config/palette.ts';
 import { TICK_RATE } from '../config/simulation.ts';
 import type { SimulationState } from '../types/state.ts';
-import type { CandidateRecord, RunStats } from '../types/stats.ts';
+import type { AnomalyRecord, CandidateRecord, RunStats } from '../types/stats.ts';
 import { paint, percent } from './format.ts';
 
 export function formatDuration(ticks: number): string {
@@ -13,18 +13,20 @@ export function formatDuration(ticks: number): string {
 }
 
 /** Joins entries into indented rows of `perLine` columns. */
-function grid(lines: string[], entries: string[], perLine: number, width: number): void {
+function grid(entries: string[], perLine: number, width: number): string[] {
+  const rows: string[] = [];
   for (let i = 0; i < entries.length; i += perLine) {
     const row = entries.slice(i, i + perLine).map((entry) => entry.padEnd(width)).join('');
-    lines.push(paint(UI.text, `  ${row.trimEnd()}`));
+    rows.push(paint(UI.text, `  ${row.trimEnd()}`));
   }
+  return rows;
 }
 
-function anomalyLines(lines: string[], stats: RunStats): void {
-  lines.push(paint(UI.anomaly, 'ANOMALIES (true identity)'));
-  if (stats.anomalies.length === 0) lines.push(paint(UI.dim, '  none manifested'));
-  const entries = stats.anomalies.map((a) => `S${a.sectorId} ${TIERS[a.tier].label}`);
-  grid(lines, entries, DEBRIEF.anomaliesPerLine, 25);
+function anomalyRow(record: AnomalyRecord): string {
+  const rules = TIERS[record.tier];
+  const fate = record.fate || 'survived the run';
+  return paint(UI.text, `  S${String(record.sectorId).padEnd(3)}${rules.label.padEnd(14)}`
+    + `cap ${String(rules.maxPower).padEnd(4)} ${fate}`);
 }
 
 /** A gold candidate is The One only if that same mind later manifested. */
@@ -34,20 +36,51 @@ function identity(stats: RunStats, candidate: CandidateRecord): string {
   return candidate.intelligence < RECRUITMENT.unstableIntelligence ? 'unstable mind' : 'stable mind';
 }
 
-function candidateLines(lines: string[], stats: RunStats): void {
-  lines.push(paint(UI.warn, 'GOLD CANDIDATES'));
-  if (stats.candidates.length === 0) lines.push(paint(UI.dim, '  none revealed'));
+function candidateRows(stats: RunStats): string[] {
   const entries = stats.candidates.map((c) =>
     `S${c.sectorId} INT ${c.intelligence} cap ${c.capability}: ${identity(stats, c)}`);
-  grid(lines, entries, DEBRIEF.candidatesPerLine, 39);
+  return grid(entries, DEBRIEF.candidatesPerLine, 39);
 }
 
-export function debriefLines(lines: string[], state: SimulationState): void {
-  const { stats } = state;
-  lines.push('', paint(UI.title, 'RUN DEBRIEF'));
-  lines.push(paint(UI.text, `  Time survived ${formatDuration(stats.survivedTicks)}`
+/** Splits the available rows, handing whatever one list leaves unused to the other. */
+function shareRows(room: number, anomalies: number, candidates: number): [number, number] {
+  const reserved = Math.min(candidates, Math.max(1, Math.floor(room * DEBRIEF.candidateShare)));
+  const first = Math.max(1, Math.min(anomalies, room - reserved));
+  return [first, Math.max(1, Math.min(candidates, room - first))];
+}
+
+/** The newest anomalies, led by a count of the ones that did not fit. */
+function recentAnomalies(records: AnomalyRecord[], limit: number): string[] {
+  if (records.length === 0) return [paint(UI.dim, '  none manifested')];
+  if (records.length <= limit) return records.map(anomalyRow);
+  const shown = records.slice(records.length - limit + 1);
+  const hidden = records.length - shown.length;
+  return [paint(UI.dim, `  ... ${hidden} earlier anomalies`), ...shown.map(anomalyRow)];
+}
+
+function fittedCandidates(stats: RunStats, limit: number): string[] {
+  const rows = candidateRows(stats);
+  if (rows.length === 0) return [paint(UI.dim, '  none revealed')];
+  if (rows.length <= limit) return rows;
+  const shown = (limit - 1) * DEBRIEF.candidatesPerLine;
+  const hidden = stats.candidates.length - shown;
+  return [...rows.slice(0, limit - 1), paint(UI.dim, `  ... ${hidden} more candidates`)];
+}
+
+function summaryLine(stats: RunStats): string {
+  return paint(UI.text, `  Time survived ${formatDuration(stats.survivedTicks)}`
     + `   Peak disruption ${percent(stats.peakDisruption).trim()}`
-    + `   Agents defeated ${stats.agentsDefeated}`));
-  anomalyLines(lines, stats);
-  candidateLines(lines, state.stats);
+    + `   Agents defeated ${stats.agentsDefeated}`);
+}
+
+/** Appends the debrief, summarizing its lists so it takes at most `room` lines. */
+export function debriefLines(lines: string[], state: SimulationState, room: number): void {
+  const { stats } = state;
+  const wanted = Math.ceil(stats.candidates.length / DEBRIEF.candidatesPerLine);
+  // Four lines are headings and the summary.
+  const [first, second] = shareRows(room - 4, stats.anomalies.length || 1, wanted || 1);
+  lines.push(paint(UI.title, 'RUN DEBRIEF'), summaryLine(stats));
+  lines.push(paint(UI.anomaly, 'ANOMALIES (true identity, power cap, fate)'));
+  lines.push(...recentAnomalies(stats.anomalies, first));
+  lines.push(paint(UI.warn, 'GOLD CANDIDATES'), ...fittedCandidates(stats, second));
 }

@@ -17,7 +17,13 @@ function recordCandidate(state: SimulationState, event: SimulationEventMap['cand
 
 function recordAnomaly(state: SimulationState, event: SimulationEventMap['anomalyManifest']): void {
   const entityId = state.anomaly?.entityId ?? 0;
-  keep(state.stats.anomalies, { entityId, sectorId: event.sectorId, tier: event.tier });
+  keep(state.stats.anomalies, { entityId, sectorId: event.sectorId, tier: event.tier, fate: '' });
+}
+
+/** Only one anomaly exists at a time, so the newest record is the one lost. */
+function recordFate(state: SimulationState, reason: string): void {
+  const latest = state.stats.anomalies.at(-1);
+  if (latest) latest.fate = reason;
 }
 
 function sample(state: SimulationState): void {
@@ -42,4 +48,5 @@ export function registerRunStats(context: MechanicContext): void {
   });
   bus.on('candidateRevealed', (event) => recordCandidate(state, event));
   bus.on('anomalyManifest', (event) => recordAnomaly(state, event));
+  bus.on('anomalyDestroyed', ({ reason }) => recordFate(state, reason));
 }

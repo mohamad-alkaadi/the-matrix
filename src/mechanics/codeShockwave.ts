@@ -36,7 +36,7 @@ function discharge(context: MechanicContext, sector: Sector, column: number): bo
 }
 
 function refusal(anomaly: Anomaly): string {
-  if (!anomaly.shockwaveUnlocked) return `Code Shockwave needs Neo at power ${SHOCKWAVE.unlockPower}.`;
+  if (!anomaly.shockwaveUnlocked) return `Code Shockwave needs an anomaly at power ${SHOCKWAVE.unlockPower}.`;
   if (anomaly.shockwaveCooldown <= 0) return '';
   return `Code Shockwave recharging: ${Math.ceil(anomaly.shockwaveCooldown / TICK_RATE)}s.`;
 }

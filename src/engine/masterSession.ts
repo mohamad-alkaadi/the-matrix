@@ -76,6 +76,7 @@ export class MasterSession {
     this.screen.draw(composeCommandView(this.simulation.context.state, {
       isLinked: (id) => this.server.isConnected(id),
       notices: this.notices,
+      rows: process.stdout.rows,
     }));
   }
 }

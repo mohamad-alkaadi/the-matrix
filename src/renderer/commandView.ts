@@ -1,10 +1,10 @@
-import { ANOMALY, TIERS } from '../config/anomaly.ts';
 import { COMMAND_HELP } from '../config/controls.ts';
 import { SWARM } from '../config/endgame.ts';
 import { UI } from '../config/palette.ts';
 import { TICK_RATE } from '../config/simulation.ts';
 import { protectionLevel } from '../entities/swarmQueries.ts';
 import type { SimulationState } from '../types/state.ts';
+import { anomalyText } from './anomalySections.ts';
 import { bar, paint, percent, stabilityColor } from './format.ts';
 import { operatorLine } from './operatorSections.ts';
 import { sectorLines } from './sectorSections.ts';
@@ -14,15 +14,6 @@ import { squadLines } from './squadSections.ts';
 export interface ViewExtras {
   isLinked(sectorId: number): boolean;
   notices: readonly string[];
-}
-
-function anomalyText(state: SimulationState): string {
-  const { anomaly } = state;
-  if (!anomaly) return `DISCOVERY ${bar(state.discovery, 20, UI.anomaly)} ${percent(state.discovery)}`;
-  const breaches = anomaly.tier === 'prime'
-    || (anomaly.tier === 'standard' && anomaly.power >= ANOMALY.breachPower);
-  const wall = breaches ? paint(UI.good, 'can breach the wall') : paint(UI.warn, 'cannot breach the wall');
-  return `ANOMALY ${paint(UI.anomaly, TIERS[anomaly.tier].label)} in sector ${anomaly.sectorId}  power ${Math.floor(anomaly.power)}  ${wall}`;
 }
 
 function swarmLine(state: SimulationState): string {

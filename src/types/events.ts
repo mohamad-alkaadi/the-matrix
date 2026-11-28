@@ -3,7 +3,7 @@ import type { Ability, AnomalyTier } from './state.ts';
 
 export type Action =
   | 'LEFT' | 'RIGHT' | 'SPRINT' | 'HOLD' | 'SCAN' | 'RELEASE'
-  | 'EXTRACT' | 'SCRAMBLE' | 'HARDLINE' | 'GARRISON' | 'RECALL' | 'PAUSE' | 'RESTART' | 'QUIT' | 'DIGIT';
+  | 'EXTRACT' | 'SCRAMBLE' | 'HARDLINE' | 'SHOCKWAVE' | 'GARRISON' | 'RECALL' | 'PAUSE' | 'RESTART' | 'QUIT' | 'DIGIT';
 
 export interface PlayerCommand {
   action: Action;
@@ -27,6 +27,11 @@ export interface SimulationEventMap {
   sectorCollapsed: { sectorId: number };
   smithProtocolStart: { stability: number };
   agentDefeated: { sectorId: number };
+  /** The anomaly itself destroyed an Agent, by clash or shockwave. */
+  agentAbsorbed: { sectorId: number };
+  sectorLimbo: { sectorId: number };
+  squadRouted: { from: number; to: number };
+  candidateRevealed: { sectorId: number; entity: Entity };
   /** The leader has fallen with no teammate left; ends the run unless resolved. */
   squadWiped: { reason: string; resolved: boolean };
 }

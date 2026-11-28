@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { STATUS } from '../src/config/status.ts';
+import { manifestAnomaly } from '../src/entities/anomalyOps.ts';
+import { leaderEntity } from '../src/entities/squadQueries.ts';
+import type { Simulation } from '../src/engine/createSimulation.ts';
+import { composeCommandView } from '../src/renderer/commandView.ts';
+import { formatDuration } from '../src/renderer/debriefSections.ts';
+import { defeatLeader, deployed, press, run } from './helpers.ts';
+
+function view(sim: Simulation): string {
+  const extras = { isLinked: () => true, notices: [] };
+  // eslint-disable-next-line no-control-regex
+  return composeCommandView(sim.context.state, extras).join('\n').replace(/\x1b\[[0-9;]*m/g, '');
+}
+
+function reveal(sim: Simulation): number {
+  const sector = sim.context.state.sectors[0]!;
+  const leader = leaderEntity(sim.context.state)!;
+  for (const e of sector.entities) e.hiddenCandidate = false;
+  const target = sector.entities[leader.column > 0 ? leader.column - 1 : 1]!;
+  Object.assign(target, { status: STATUS.human, hiddenCandidate: true, intelligence: 3, capability: 44 });
+  press(sim, 'SCAN');
+  press(sim, 'RELEASE');
+  press(sim, 'SCAN');
+  press(sim, 'RELEASE');
+  return target.id;
+}
+
+test('durations read as minutes and seconds', () => {
+  assert.equal(formatDuration(20 * 125), '2:05');
+});
+
+test('the debrief appears only once the run is over', () => {
+  const sim = deployed(2);
+  run(sim, 5);
+  assert.doesNotMatch(view(sim), /RUN DEBRIEF/);
+});
+
+test('a wipe reports time, peak, kills, anomalies and gold candidates', () => {
+  const sim = deployed(2);
+  const { state } = sim.context;
+  reveal(sim);
+  run(sim, 40);
+  state.sectors[0]!.disruption = 60;
+  state.sectors[1]!.disruption = 60;
+  run(sim, 1);
+  sim.context.bus.emit('agentDefeated', { sectorId: 1 });
+  manifestAnomaly(sim.context, 'falseProphet', 2);
+  defeatLeader(sim);
+  assert.equal(state.phase, 'observer');
+  run(sim, 100);
+  assert.equal(state.stats.candidates.length, 1);
+  const text = view(sim);
+  assert.match(text, /Time survived 0:02 +Peak disruption (59|60)% +Agents defeated 1/);
+  assert.match(text, /S2 False Prophet/);
+  assert.match(text, /S1 INT 3 cap 44: unstable mind/);
+  assert.match(text, /Press N to restart or Q to quit/);
+});
+
+test('a gold candidate who later manifests is revealed by tier', () => {
+  const sim = deployed(1);
+  const { state } = sim.context;
+  const id = reveal(sim);
+  state.stats.anomalies.push({ entityId: id, sectorId: 1, tier: 'prime' });
+  state.phase = 'won';
+  assert.match(view(sim), /S1 INT 3 cap 44: PRIME NEO/);
+});
+
+test('restarting clears the statistics', () => {
+  const sim = deployed(1);
+  reveal(sim);
+  defeatLeader(sim);
+  press(sim, 'RESTART');
+  assert.equal(sim.context.state.stats.candidates.length, 0);
+  assert.equal(sim.context.state.stats.survivedTicks, 0);
+});
+
+test('debrief rows fit an 80 column terminal', () => {
+  const sim = deployed(1);
+  const { stats } = sim.context.state;
+  for (let i = 0; i < 6; i++) {
+    stats.anomalies.push({ entityId: i, sectorId: 10, tier: 'falseProphet' });
+    stats.candidates.push({ entityId: i, sectorId: 10, intelligence: 10, capability: 95 });
+  }
+  sim.context.state.phase = 'won';
+  const lines = view(sim).split('\n');
+  const from = lines.findIndex((l) => l.includes('RUN DEBRIEF'));
+  const to = lines.findIndex((l) => l.includes('Press N'));
+  for (const line of lines.slice(from, to)) assert.ok(line.length <= 80, line);
+});

@@ -1,4 +1,5 @@
 import { FRAME_FLAG } from '../config/ipc.ts';
+import { PURSUIT } from '../config/pursuit.ts';
 import type { RenderConfig, WorkerMessage } from '../types/ipc.ts';
 import type { Sector, SimulationState } from '../types/state.ts';
 
@@ -19,6 +20,7 @@ function encodeFlags(state: SimulationState, sector: Sector): number {
   if (state.phase === 'observer') flags |= FRAME_FLAG.observer;
   if (squadHere && state.squad.lockdownTicks > 0) flags |= FRAME_FLAG.lockdown;
   if (sector.scrambleTicks > 0) flags |= FRAME_FLAG.scrambled;
+  if (sector.shockTicks > 0) flags |= FRAME_FLAG.shockwave;
   return flags;
 }
 
@@ -41,7 +43,8 @@ export function encodeFrame(state: SimulationState, sector: Sector): string {
   let line = `F${state.tick},${sector.id},${Math.round(sector.disruption)},${heat},${encodeFlags(state, sector)}`;
   for (const e of sector.entities) {
     const speed = e.held ? 0 : Math.round(e.speed * e.speedScale);
-    line += `,${e.id},${e.column},${Math.floor(e.y * 10)},${speed},${e.status},${e.glyph}`;
+    const code = e.alert ? PURSUIT.renderCode : e.status;
+    line += `,${e.id},${e.column},${Math.floor(e.y * 10)},${speed},${code},${e.glyph}`;
   }
   return `${line}${encodeTrailer(state, sector)}\n`;
 }

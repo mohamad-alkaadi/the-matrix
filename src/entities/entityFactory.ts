@@ -18,6 +18,7 @@ export function createHuman(state: SimulationState, column: number, rng: Rng): E
     hiddenCandidate: false,
     memberId: 0,
     isSmith: false,
+    alert: false,
     speedScale: 1,
     held: false,
     stepTicks: 0,
@@ -36,6 +37,7 @@ export function resetToCivilian(state: SimulationState, entity: Entity, rng: Rng
 export function turnIntoAgent(entity: Entity, smith: boolean): void {
   entity.status = STATUS.agent;
   entity.isSmith = smith;
+  entity.alert = false;
   entity.hiddenCandidate = false;
   entity.memberId = 0;
   entity.stepTicks = 0;

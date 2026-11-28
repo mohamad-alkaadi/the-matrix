@@ -37,7 +37,8 @@ function provoke(context: MechanicContext): void {
   anomaly.clashTicks = seconds(smith.active ? ANOMALY.siegeClashSeconds : ANOMALY.clashSeconds);
   const sector = findSector(context.state, anomaly.sectorId);
   const target = sector ? findEntity(sector, anomaly.entityId) : undefined;
-  if (!sector || !target) return;
+  // Agents stunned by a Code Shockwave cannot be provoked into fighting back.
+  if (!sector || !target || sector.shockTicks > 0) return;
   const agent = summonOpponent(context, sector, target.column);
   if (agent) context.bus.emit('agentCollision', { sectorId: sector.id, agent, target });
 }
@@ -58,6 +59,7 @@ function resolve(context: MechanicContext, agent: Entity, target: Entity): void 
   if (context.rng() < clashOdds(anomaly, siege)) {
     anomaly.power = Math.min(rules.maxPower, anomaly.power + rules.gain);
     resetToCivilian(context.state, agent, context.rng);
+    context.bus.emit('agentAbsorbed', { sectorId: anomaly.sectorId });
     return;
   }
   anomaly.power -= rules.loss * (siege ? SWARM.anomalyLossMultiplier : 1);

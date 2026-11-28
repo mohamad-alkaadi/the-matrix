@@ -15,9 +15,15 @@ function drift(context: MechanicContext, sector: Sector, dt: number): void {
   entity.status = sector.limbo ? STATUS.limbo : STATUS.human;
 }
 
+function threshold(context: MechanicContext, sector: Sector): void {
+  if (sector.disruption < DISRUPTION.limboExit) sector.limbo = false;
+  if (sector.limbo || sector.disruption < DISRUPTION.limboEnter) return;
+  sector.limbo = true;
+  context.bus.emit('sectorLimbo', { sectorId: sector.id });
+}
+
 function update(context: MechanicContext, sector: Sector, dt: number): void {
-  if (sector.disruption >= DISRUPTION.limboEnter) sector.limbo = true;
-  else if (sector.disruption < DISRUPTION.limboExit) sector.limbo = false;
+  threshold(context, sector);
   drift(context, sector, dt);
   for (const entity of sector.entities) {
     if (entity.status === STATUS.limbo) entity.speedScale *= DISRUPTION.limboSpeedScale;

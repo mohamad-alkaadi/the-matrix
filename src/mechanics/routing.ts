@@ -15,9 +15,11 @@ function route(context: MechanicContext, digit: number): void {
     return;
   }
   if (squad.transitTicks > 0) return;
+  const from = squad.sectorId;
   relocateSquad(context, sectorId);
   squad.transitTicks = seconds(SQUAD.transitSeconds);
   addLog(context.state, `Squad routed to sector ${sectorId}.`);
+  context.bus.emit('squadRouted', { from, to: sectorId });
 }
 
 function noisiestFollower(context: MechanicContext): Member | undefined {

@@ -16,6 +16,8 @@ export interface Entity {
   /** Squad member occupying this column, or 0. */
   memberId: number;
   isSmith: boolean;
+  /** A high-alert Agent crossing between sector windows; pursuit drives it. */
+  alert: boolean;
   /** Per-tick movement modifiers, reset by the engine before mechanics run. */
   speedScale: number;
   held: boolean;

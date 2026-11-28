@@ -19,6 +19,8 @@ export interface RenderConfig {
   help: string;
   /** Status line labels, indexed by frame flag bit position. */
   flagLabels: string[];
+  /** Compact forms of the flag labels for narrow windows. */
+  flagShortLabels: string[];
   payphoneGlyph: string;
   /** The two SGR sequences a ringing payphone alternates between. */
   payphoneColors: string[];

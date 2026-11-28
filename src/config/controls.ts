@@ -1,6 +1,6 @@
 const letters: Record<string, string> = {
   a: 'LEFT', d: 'RIGHT', w: 'SPRINT', s: 'HOLD', ' ': 'HOLD', x: 'RELEASE',
-  e: 'EXTRACT', b: 'SCRAMBLE', h: 'HARDLINE', g: 'GARRISON', r: 'RECALL', p: 'PAUSE', n: 'RESTART', q: 'QUIT',
+  e: 'EXTRACT', b: 'SCRAMBLE', h: 'HARDLINE', f: 'SHOCKWAVE', g: 'GARRISON', r: 'RECALL', p: 'PAUSE', n: 'RESTART', q: 'QUIT',
 };
 
 function buildKeymap(): Record<string, string> {
@@ -24,4 +24,5 @@ export const COMMAND_HELP: string[] = [
   'A/D or ←/→ move   W/↑ sprint   S/↓/SPACE freeze in place   ENTER scan, ENTER again recruit',
   'X release target   1-9,0 route squad to sector   E ring payphone   G guard   R recall   P pause   Q quit',
   'B then sector: Signal Scramble   H then sector: Emergency Hardline   (sector 0 means ten)',
+  'F: Code Shockwave (Neo at power 80+) freezes his sector\'s Agents or shatters nearby Smiths',
 ];

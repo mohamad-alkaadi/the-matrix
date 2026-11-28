@@ -17,6 +17,7 @@ function sectorTags(state: SimulationState, sector: Sector): string {
   if (state.anomaly?.sectorId === sector.id) tags.push(paint(UI.anomaly, 'ANOMALY'));
   if (state.squad.payphone?.sectorId === sector.id) tags.push(paint(UI.warn, 'PAYPHONE'));
   if (sector.scrambleTicks > 0) tags.push(paint(UI.good, 'SCRAMBLED'));
+  if (sector.shockTicks > 0) tags.push(paint(UI.good, 'SHOCKED'));
   if (sector.limbo) tags.push(paint(UI.dim, 'LIMBO'));
   if (sector.collapsed) tags.push(paint(UI.bad, 'COLLAPSED'));
   return tags.join(' ');

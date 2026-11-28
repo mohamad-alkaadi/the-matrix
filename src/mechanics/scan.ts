@@ -33,6 +33,7 @@ function reveal(context: MechanicContext, sector: Sector, column: number): void 
   context.state.squad.pendingTargetId = target.id;
   sector.scanFreezeTicks = seconds(RADAR.revealSeconds);
   addLog(context.state, `Candidate revealed in sector ${sector.id}. ENTER to recruit.`);
+  context.bus.emit('candidateRevealed', { sectorId: sector.id, entity: target });
 }
 
 function attempt(context: MechanicContext, sector: Sector): void {

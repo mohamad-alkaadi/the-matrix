@@ -27,10 +27,16 @@ export const FRAME_FLAG = {
   lockdown: 64,
   observer: 128,
   scrambled: 256,
+  shockwave: 512,
 } as const;
 
 /** Worker status line labels, indexed by flag bit position. */
 export const FRAME_FLAG_LABELS: string[] = [
   'FROZEN', 'LIMBO', 'COLLAPSED', 'SMITH PROTOCOL', 'PAUSED', 'SQUAD HERE', 'LOCKDOWN', 'OBSERVER',
-  'SCRAMBLED',
+  'SCRAMBLED', 'SHOCKWAVE',
+];
+
+/** Used when the full labels would collide with the biometric pulse. */
+export const FRAME_FLAG_SHORT_LABELS: string[] = [
+  'FRZ', 'LIMBO', 'DOWN', 'SMITH', 'PAUSE', 'SQD', 'LOCK', 'OBS', 'SCRM', 'SHOCK',
 ];

@@ -141,22 +141,44 @@ function drawTell(settings: RenderConfig): void {
   }
 }
 
-function describeStatus(settings: RenderConfig): string {
-  const heat = frame[3] ?? 0;
+function flagText(labels: string[], separator: string): string {
   const flags = frame[4] ?? 0;
-  const bar = '#'.repeat(Math.round(heat / 10)).padEnd(10, '.');
-  let text = ` SECTOR ${frame[1]} | STABILITY ${100 - (frame[2] ?? 0)}% | RADAR [${bar}]`;
-  settings.flagLabels.forEach((label, bit) => {
-    if (flags & (1 << bit)) text += ` | ${label}`;
+  let text = '';
+  labels.forEach((label, bit) => {
+    if (flags & (1 << bit)) text += `${separator}${label}`;
   });
-  return `${text} | ${settings.help}`;
+  return text;
+}
+
+function radarBar(width: number): string {
+  return '#'.repeat(Math.round(((frame[3] ?? 0) * width) / 100)).padEnd(width, '.');
+}
+
+/** Room left of the biometric pulse, which owns the right end of the bar. */
+function statusWidth(settings: RenderConfig): number {
+  return Math.max(0, grid.cols - (settings.tells[0]?.text.length ?? 0) - 1);
+}
+
+/** The most descriptive status text that fits; the compact form is cut if needed. */
+function fitStatus(settings: RenderConfig): string {
+  const width = statusWidth(settings);
+  const stability = 100 - (frame[2] ?? 0);
+  const help = ` | ${settings.help}`;
+  const full = ` SECTOR ${frame[1]} | STABILITY ${stability}% | RADAR [${radarBar(10)}]`
+    + flagText(settings.flagLabels, ' | ');
+  if (full.length + help.length <= width) return full + help;
+  if (full.length <= width) return full;
+  const compact = ` S${frame[1]} ${stability}% R[${radarBar(5)}]`
+    + flagText(settings.flagShortLabels, ' ');
+  if (compact.length + help.length <= width) return compact + help;
+  return compact.slice(0, width);
 }
 
 function drawStatus(settings: RenderConfig): void {
   const key = ((frame[2] ?? 0) * 101 + (frame[3] ?? 0)) * 2 ** settings.flagLabels.length + (frame[4] ?? 0);
   if (key !== statusKey) {
     statusKey = key;
-    statusLine = describeStatus(settings);
+    statusLine = fitStatus(settings);
   }
   const row = grid.rows - 1;
   const color = statusShade(settings);
@@ -262,6 +284,7 @@ function listenForKeys(socket: Socket): void {
 
 function onResize(): void {
   grid = createGrid();
+  statusKey = -1;
   process.stdout.write('\x1b[0m\x1b[2J');
   render();
 }

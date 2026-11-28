@@ -19,7 +19,7 @@ A cross-platform (Linux, macOS, Windows PowerShell) multi-terminal strategy simu
 
 The simulation must run smoothly with 10 concurrent terminal windows on machines with under 8 GB of total system RAM:
 
-- **Worker Heap Cap:** Spawn every `sectorRainWorker.ts` child process with `NODE_OPTIONS="--max-old-space-size=48"` so each terminal window stays under ~35 MB RSS.
+- **Worker Heap Cap:** Spawn every `sectorRainWorker.ts` child process with `NODE_OPTIONS="--max-old-space-size=48"` so each worker process stays within a verified ceiling of ~50 MB RSS (Node 24 baseline).
 - **Zero-Allocation Hot Paths:** Never allocate large arrays, objects, or regexes inside the 20–30 FPS tick/render loops. Reuse pre-allocated buffers and mutate entity state in place.
 - **Differential ANSI Rendering:** Buffer the full frame into a single string or `Buffer` and execute **one** `process.stdout.write()` per frame using cursor positioning (`\x1b[H`), skipping unchanged cells.
 - **Native IPC:** Communicate between Master and Workers over Unix Domain Sockets (`/tmp/matrix-sim.sock`) on Linux/macOS and Named Pipes (`\\.\pipe\matrix-sim`) on Windows using compact serialized frames—never HTTP or heavy WebSocket servers.

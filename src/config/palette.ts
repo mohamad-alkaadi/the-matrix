@@ -9,10 +9,12 @@ export const STATUS_COLORS: string[][] = [
   [sgr('1;38;5;231'), sgr('1;38;5;230'), sgr('38;5;222')],
   [sgr('38;5;248'), sgr('2;38;5;242'), sgr('2;38;5;238')],
   [sgr('1;7;38;5;81'), sgr('1;38;5;39'), sgr('38;5;25')],
+  // High-alert pursuer (render code only, see PURSUIT.renderCode).
+  [sgr('1;7;38;5;208'), sgr('1;38;5;208'), sgr('38;5;166')],
 ];
 
 /** Fixed head characters per status code; empty uses a rain glyph. */
-export const HEAD_GLYPHS: string[] = ['', 'R', '', '?', 'O', '', '@'];
+export const HEAD_GLYPHS: string[] = ['', 'R', '', '?', 'O', '', '@', '!'];
 
 export const UI = {
   reset: '\x1b[0m',
@@ -30,7 +32,7 @@ export const UI = {
 
 /** Half-width katakana block: single terminal cell per glyph. */
 /** Alternated to make a payphone ring. */
-export const PAYPHONE_COLORS: string[] = [sgr('1;7;38;5;231'), sgr('1;38;5;231')];
+export const PAYPHONE_COLORS: string[] = [sgr('1;7;38;5;51'), sgr('1;38;5;51')];
 
 export const RAIN_GLYPHS = { base: 0xff66, count: 56 } as const;
 export const TRAIL = { min: 4, max: 14 } as const;

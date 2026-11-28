@@ -1,3 +1,4 @@
+import { PAYPHONE } from '../config/extraction.ts';
 import { UI } from '../config/palette.ts';
 import { SQUAD } from '../config/rebels.ts';
 import { TICK_RATE } from '../config/simulation.ts';
@@ -29,7 +30,7 @@ function payphoneLine(lines: string[], state: SimulationState): void {
   if (!phone || !leader) return;
   const away = phone.column - leader.column;
   const move = `move ${Math.abs(away)} ${away < 0 ? 'left (A)' : 'right (D)'}`;
-  lines.push(paint(UI.warn, `  PAYPHONE [☎] column ${phone.column + 1}, ${secondsLeft(phone.ticks)}: ${move}`));
+  lines.push(paint(UI.warn, `  PAYPHONE ${PAYPHONE.glyph} column ${phone.column + 1}, ${secondsLeft(phone.ticks)}: ${move}`));
 }
 
 function anomalyMemberLine(anomaly: Anomaly): string {

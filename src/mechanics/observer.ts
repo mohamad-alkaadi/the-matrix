@@ -11,6 +11,7 @@ function calmSector(context: MechanicContext, sector: Sector): void {
   sector.scanFreezeTicks = 0;
   sector.escalation = 0;
   sector.scrambleTicks = 0;
+  sector.shockTicks = 0;
   sector.tell = 0;
   for (const entity of sector.entities) {
     if (entity.isSmith) resetToCivilian(context.state, entity, context.rng);

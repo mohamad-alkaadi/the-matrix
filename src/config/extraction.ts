@@ -4,6 +4,7 @@ export const PAYPHONE = {
   ringSeconds: 15,
   /** A requested payphone rings at least this many columns from the leader. */
   minDistance: 12,
-  glyph: '[☎]',
+  /** Strictly one ASCII cell, so it sits exactly on its column in every font. */
+  glyph: 'H',
   blinkTicks: 6,
 } as const;

@@ -21,6 +21,7 @@ export function manifestAnomaly(context: MechanicContext, tier: AnomalyTier, sec
   entity.hiddenCandidate = false;
   context.state.anomaly = {
     tier, sectorId, entityId: entity.id, power: TIERS[tier].startPower, clashTicks: 0,
+    decodedMask: 0, shockwaveUnlocked: tier === 'prime', shockwaveCooldown: 0,
   };
   addLog(context.state, `Anomaly detected in sector ${sectorId}: ${TIERS[tier].label}.`);
   context.bus.emit('anomalyManifest', { sectorId, tier });

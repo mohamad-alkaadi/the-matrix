@@ -1,4 +1,6 @@
 import type { Entity } from './entity.ts';
+import type { PursuitState } from './pursuit.ts';
+import type { RunStats } from './stats.ts';
 
 export type Phase = 'chooseProfile' | 'chooseSector' | 'running' | 'won' | 'observer';
 
@@ -20,6 +22,8 @@ export interface Sector {
   escalation: number;
   /** Remaining Signal Scramble time. */
   scrambleTicks: number;
+  /** Remaining Code Shockwave freeze on this sector's Agents. */
+  shockTicks: number;
   /** Biometric tell frame shown in the sector window; 0 means none. */
   tell: number;
 }
@@ -76,6 +80,10 @@ export interface Anomaly {
   sectorId: number;
   entityId: number;
   clashTicks: number;
+  /** Bit per sector id whose fall into Limbo already empowered this anomaly. */
+  decodedMask: number;
+  shockwaveUnlocked: boolean;
+  shockwaveCooldown: number;
 }
 
 export interface SmithState {
@@ -108,6 +116,8 @@ export interface SimulationState {
   stability: number;
   wallPressed: boolean;
   smith: SmithState;
+  pursuit: PursuitState;
+  stats: RunStats;
   log: string[];
   outcome: string;
   nextEntityId: number;

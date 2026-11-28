@@ -32,6 +32,11 @@ function step(context: MechanicContext, sector: Sector, agent: Entity, target?: 
 /** Advances one agent: finish a burst, start one when in reach, or close in. */
 export function driveAgent(context: MechanicContext, sector: Sector, agent: Entity): void {
   if (agent.cooldownTicks > 0) agent.cooldownTicks--;
+  if (agent.alert) return;
+  if (sector.shockTicks > 0) {
+    agent.burstTicks = 0;
+    return;
+  }
   if (sector.scrambleTicks > 0) {
     scrambleAgent(context, sector, agent);
     return;

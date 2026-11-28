@@ -6,6 +6,7 @@ import type { Entity } from '../types/entity.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
 import type { Sector } from '../types/state.ts';
 import { pickTarget } from './agentTargeting.ts';
+import { scrambleAgent } from './signalScramble.ts';
 
 function isAdjacent(a: Entity, b: Entity): boolean {
   return Math.abs(a.column - b.column) <= 1;
@@ -31,6 +32,10 @@ function step(context: MechanicContext, sector: Sector, agent: Entity, target?: 
 /** Advances one agent: finish a burst, start one when in reach, or close in. */
 export function driveAgent(context: MechanicContext, sector: Sector, agent: Entity): void {
   if (agent.cooldownTicks > 0) agent.cooldownTicks--;
+  if (sector.scrambleTicks > 0) {
+    scrambleAgent(context, sector, agent);
+    return;
+  }
   if (agent.burstTicks > 0) {
     agent.speedScale *= AGENTS.burstScale;
     agent.burstTicks--;

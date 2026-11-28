@@ -104,6 +104,43 @@ function drawColumn(offset: number, settings: RenderConfig): void {
   }
 }
 
+/** First palette index after the per status shades: the status line color. */
+function statusShade(settings: RenderConfig): number {
+  return 1 + settings.colors.length * 3;
+}
+
+/** Index of the optional trailer: payphone column, payphone y, tell code. */
+function trailerValue(settings: RenderConfig, index: number): number {
+  const at = HEADER + settings.sectorWidth * RECORD + index;
+  return at < valueCount ? (frame[at] ?? 0) : 0;
+}
+
+/** Centres the ringing glyph on its column, kept fully on screen. */
+function drawPayphone(settings: RenderConfig): void {
+  const column = trailerValue(settings, 0) - 1;
+  if (column < 0) return;
+  const text = settings.payphoneGlyph;
+  const rainRows = Math.max(1, grid.rows - 1);
+  const row = Math.floor((trailerValue(settings, 1) * rainRows) / (settings.worldHeight * 10));
+  const centred = screenColumn(column, settings) - (text.length >> 1);
+  const start = Math.max(0, Math.min(grid.cols - text.length, centred));
+  const phase = Math.floor((frame[0] ?? 0) / settings.payphoneBlinkTicks) % 2;
+  const color = statusShade(settings) + 1 + phase;
+  for (let i = 0; i < text.length; i++) putCell(start + i, row, text.charCodeAt(i), color);
+}
+
+/** Overlays the biometric pulse at the right end of the status bar. */
+function drawTell(settings: RenderConfig): void {
+  const code = trailerValue(settings, 2);
+  const tell = settings.tells[code - 1];
+  if (!tell) return;
+  const color = statusShade(settings) + 1 + settings.payphoneColors.length + code - 1;
+  const start = grid.cols - tell.text.length;
+  for (let i = 0; i < tell.text.length; i++) {
+    putCell(start + i, grid.rows - 1, tell.text.charCodeAt(i), color);
+  }
+}
+
 function describeStatus(settings: RenderConfig): string {
   const heat = frame[3] ?? 0;
   const flags = frame[4] ?? 0;
@@ -116,13 +153,13 @@ function describeStatus(settings: RenderConfig): string {
 }
 
 function drawStatus(settings: RenderConfig): void {
-  const key = ((frame[2] ?? 0) * 101 + (frame[3] ?? 0)) * 256 + (frame[4] ?? 0);
+  const key = ((frame[2] ?? 0) * 101 + (frame[3] ?? 0)) * 2 ** settings.flagLabels.length + (frame[4] ?? 0);
   if (key !== statusKey) {
     statusKey = key;
     statusLine = describeStatus(settings);
   }
   const row = grid.rows - 1;
-  const color = palette.length - 1;
+  const color = statusShade(settings);
   for (let col = 0; col < grid.cols; col++) {
     putCell(col, row, col < statusLine.length ? statusLine.charCodeAt(col) : BLANK, color);
   }
@@ -131,8 +168,11 @@ function drawStatus(settings: RenderConfig): void {
 function compose(settings: RenderConfig): void {
   grid.chars.fill(BLANK);
   grid.colors.fill(0);
-  for (let at = HEADER; at + RECORD <= valueCount; at += RECORD) drawColumn(at, settings);
+  const end = Math.min(valueCount, HEADER + settings.sectorWidth * RECORD);
+  for (let at = HEADER; at + RECORD <= end; at += RECORD) drawColumn(at, settings);
+  drawPayphone(settings);
   drawStatus(settings);
+  drawTell(settings);
 }
 
 function glyph(code: number): string {
@@ -174,7 +214,10 @@ function render(): void {
 
 function applyInit(line: string): void {
   const settings = JSON.parse(line.slice(1)) as RenderConfig;
-  palette = ['\x1b[0m', ...settings.colors.flat(), settings.statusLineColor];
+  palette = [
+    '\x1b[0m', ...settings.colors.flat(), settings.statusLineColor,
+    ...settings.payphoneColors, ...settings.tells.map((tell) => tell.color),
+  ];
   config = settings;
 }
 

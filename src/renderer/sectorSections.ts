@@ -15,6 +15,8 @@ function sectorTags(state: SimulationState, sector: Sector): string {
   const guards = state.squad.members.filter((m) => m.garrisoned && m.sectorId === sector.id).length;
   if (guards > 0) tags.push(paint(UI.rebel, `GUARD x${guards}`));
   if (state.anomaly?.sectorId === sector.id) tags.push(paint(UI.anomaly, 'ANOMALY'));
+  if (state.squad.payphone?.sectorId === sector.id) tags.push(paint(UI.warn, 'PAYPHONE'));
+  if (sector.scrambleTicks > 0) tags.push(paint(UI.good, 'SCRAMBLED'));
   if (sector.limbo) tags.push(paint(UI.dim, 'LIMBO'));
   if (sector.collapsed) tags.push(paint(UI.bad, 'COLLAPSED'));
   return tags.join(' ');

@@ -14,7 +14,7 @@ function route(context: MechanicContext, digit: number): void {
     addLog(context.state, 'Routing blocked by Agent lockdown. Extract first (E).');
     return;
   }
-  if (squad.transitTicks > 0 || squad.extractTicks > 0) return;
+  if (squad.transitTicks > 0) return;
   relocateSquad(context, sectorId);
   squad.transitTicks = seconds(SQUAD.transitSeconds);
   addLog(context.state, `Squad routed to sector ${sectorId}.`);
@@ -51,7 +51,8 @@ function recall(context: MechanicContext): void {
 
 function handle(context: MechanicContext, command: PlayerCommand): void {
   if (!isLive(context.state)) return;
-  if (command.action === 'DIGIT') route(context, command.value);
+  // An armed operator ability consumes the next digit as its target.
+  if (command.action === 'DIGIT' && !context.state.operator.armed) route(context, command.value);
   if (command.action === 'GARRISON') garrison(context);
   if (command.action === 'RECALL') recall(context);
 }

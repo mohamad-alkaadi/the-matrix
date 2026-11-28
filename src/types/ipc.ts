@@ -19,6 +19,12 @@ export interface RenderConfig {
   help: string;
   /** Status line labels, indexed by frame flag bit position. */
   flagLabels: string[];
+  payphoneGlyph: string;
+  /** The two SGR sequences a ringing payphone alternates between. */
+  payphoneColors: string[];
+  payphoneBlinkTicks: number;
+  /** Biometric pulse frames, addressed by 1-based wire code. */
+  tells: ReadonlyArray<{ text: string; color: string }>;
 }
 
 export type WorkerMessage =

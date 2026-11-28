@@ -1,9 +1,9 @@
 import type { Entity } from './entity.ts';
-import type { AnomalyTier } from './state.ts';
+import type { Ability, AnomalyTier } from './state.ts';
 
 export type Action =
   | 'LEFT' | 'RIGHT' | 'SPRINT' | 'HOLD' | 'SCAN' | 'RELEASE'
-  | 'EXTRACT' | 'GARRISON' | 'RECALL' | 'PAUSE' | 'RESTART' | 'QUIT' | 'DIGIT';
+  | 'EXTRACT' | 'SCRAMBLE' | 'HARDLINE' | 'GARRISON' | 'RECALL' | 'PAUSE' | 'RESTART' | 'QUIT' | 'DIGIT';
 
 export interface PlayerCommand {
   action: Action;
@@ -15,15 +15,18 @@ export interface PlayerCommand {
 export interface SimulationEventMap {
   tick: { tick: number; dt: number };
   command: PlayerCommand;
+  /** An ability mechanic sets `accepted` once it takes effect and may be charged. */
+  abilityTargeted: { ability: Ability; sectorId: number; accepted: boolean };
   entityMove: { sectorId: number; entityId: number; from: number; to: number };
   freezeScan: { sectorId: number; column: number };
   recruitAttempt: { sectorId: number; entity: Entity; resolved: boolean };
   agentCollision: { sectorId: number; agent: Entity; target: Entity };
   anomalyManifest: { sectorId: number; tier: AnomalyTier };
+  anomalyDestroyed: { sectorId: number };
   stabilityThreshold: { stability: number; threshold: number; falling: boolean };
   sectorCollapsed: { sectorId: number };
   smithProtocolStart: { stability: number };
   agentDefeated: { sectorId: number };
-  /** The last rebel is gone. */
-  squadWiped: { reason: string };
+  /** The leader has fallen with no teammate left; ends the run unless resolved. */
+  squadWiped: { reason: string; resolved: boolean };
 }

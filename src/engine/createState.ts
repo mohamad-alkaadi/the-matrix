@@ -1,5 +1,6 @@
 import { CANDIDATES } from '../config/rebels.ts';
 import { AGENTS } from '../config/agents.ts';
+import { BANDWIDTH } from '../config/operator.ts';
 import { SECTOR_WIDTH } from '../config/simulation.ts';
 import { seedCandidate } from '../entities/candidateOps.ts';
 import { createHuman, turnIntoAgent } from '../entities/entityFactory.ts';
@@ -9,7 +10,7 @@ import type { Sector, SimulationState, Squad } from '../types/state.ts';
 
 export function emptySquad(): Squad {
   return {
-    members: [], sectorId: 0, trace: 0, lockdownTicks: 0, extractTicks: 0,
+    members: [], sectorId: 0, trace: 0, lockdownTicks: 0, payphone: null,
     transitTicks: 0, sprintTicks: 0, holding: false, pendingTargetId: 0,
   };
 }
@@ -17,6 +18,7 @@ export function emptySquad(): Squad {
 function emptyState(): SimulationState {
   return {
     tick: 0, phase: 'chooseProfile', paused: false, sectors: [], squad: emptySquad(),
+    operator: { bandwidth: BANDWIDTH.start, armed: null, armTicks: 0 },
     anomaly: null, discovery: 0, stability: 100, wallPressed: false,
     smith: { active: false, siegeTicks: 0, spawnTicks: 0, assaultTicks: 0 },
     log: [], outcome: '', nextEntityId: 1, nextMemberId: 1,
@@ -28,6 +30,7 @@ function createSector(state: SimulationState, id: number, rng: Rng): Sector {
   const sector: Sector = {
     id, entities, disruption: 0, flux: 0, limbo: false,
     collapsed: false, scanFreezeTicks: 0, radarHeat: 0, escalation: 0,
+    scrambleTicks: 0, tell: 0,
   };
   for (let i = 0; i < AGENTS.initialPerSector; i++) {
     const agent = randomCivilian(sector, rng);

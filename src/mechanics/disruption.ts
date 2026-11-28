@@ -5,7 +5,8 @@ import type { SimulationState } from '../types/state.ts';
 function squadPressure(state: SimulationState, dt: number): void {
   for (const member of state.squad.members) {
     const sector = state.sectors[member.sectorId - 1];
-    if (!sector || (!member.garrisoned && state.squad.transitTicks > 0)) continue;
+    // The One already disrupts through anomaly pressure.
+    if (!sector || member.isOne || (!member.garrisoned && state.squad.transitTicks > 0)) continue;
     const base = member.isLeader ? DISRUPTION.leader : 0;
     sector.flux += (base + member.capability * DISRUPTION.perCapability) * dt;
   }

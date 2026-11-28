@@ -18,7 +18,7 @@ function addTrace(context: MechanicContext, member: Member, amount: number): voi
 function overwrite(context: MechanicContext, member: Member, entity: Entity): void {
   turnIntoAgent(entity, context.state.smith.active);
   member.sectorId = 0;
-  context.bus.emit('squadWiped', { reason: `${member.name} was overwritten by an Agent.` });
+  context.bus.emit('squadWiped', { reason: `${member.name} was overwritten by an Agent.`, resolved: false });
 }
 
 function lose(context: MechanicContext, member: Member, entity: Entity): void {
@@ -37,7 +37,8 @@ function lose(context: MechanicContext, member: Member, entity: Entity): void {
 
 function fight(context: MechanicContext, clash: SimulationEventMap['agentCollision']): void {
   const member = findMember(context.state.squad, clash.target.memberId);
-  if (!member) return;
+  // The One fights by its own rules in the anomaly clash mechanic.
+  if (!member || member.isOne) return;
   const odds = COMBAT.baseWin + member.capability * COMBAT.winPerCapability;
   if (context.rng() >= odds) {
     lose(context, member, clash.target);

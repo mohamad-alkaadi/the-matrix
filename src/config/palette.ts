@@ -25,8 +25,12 @@ export const UI = {
   rebel: sgr('38;5;39'),
   anomaly: sgr('1;38;5;230'),
   statusLine: sgr('7;38;5;34'),
+  statusLineAlarm: sgr('7;38;5;131'),
 } as const;
 
 /** Half-width katakana block: single terminal cell per glyph. */
+/** Alternated to make a payphone ring. */
+export const PAYPHONE_COLORS: string[] = [sgr('1;7;38;5;231'), sgr('1;38;5;231')];
+
 export const RAIN_GLYPHS = { base: 0xff66, count: 56 } as const;
 export const TRAIL = { min: 4, max: 14 } as const;

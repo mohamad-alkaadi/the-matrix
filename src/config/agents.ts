@@ -44,6 +44,5 @@ export const DETECTION = {
   lockdownBaseSeconds: 25,
   lockdownPerNoiseSeconds: 0.15,
   lockdownMinSeconds: 6,
-  extractSeconds: 4,
   traceAfterCapture: 50,
 } as const;

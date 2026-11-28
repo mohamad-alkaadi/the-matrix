@@ -19,9 +19,14 @@ export function teammateCount(squad: Squad): number {
   return Math.max(0, squad.members.length - 1);
 }
 
-/** Slots in use: every rebel plus The One while it is alive. */
+export function oneLeads(state: SimulationState): boolean {
+  return state.squad.members[0]?.isOne === true;
+}
+
+/** Slots in use: every rebel plus The One while it is alive, counted once. */
 export function rosterSize(state: SimulationState): number {
-  return state.squad.members.length + (state.anomaly ? 1 : 0);
+  const separate = state.anomaly && !oneLeads(state) ? 1 : 0;
+  return state.squad.members.length + separate;
 }
 
 export function hasOpenSlot(state: SimulationState): boolean {

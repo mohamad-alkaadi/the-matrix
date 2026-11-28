@@ -6,6 +6,7 @@ import { TICK_RATE } from '../config/simulation.ts';
 import { protectionLevel } from '../entities/swarmQueries.ts';
 import type { SimulationState } from '../types/state.ts';
 import { bar, paint, percent, stabilityColor } from './format.ts';
+import { operatorLine } from './operatorSections.ts';
 import { sectorLines } from './sectorSections.ts';
 import { outcomeLines, setupLines } from './setupSections.ts';
 import { squadLines } from './squadSections.ts';
@@ -62,6 +63,7 @@ export function composeCommandView(state: SimulationState, extras: ViewExtras): 
   headerLines(lines, state);
   if (state.phase === 'chooseProfile' || state.phase === 'chooseSector') setupLines(lines, state);
   else if (state.phase !== 'observer') squadLines(lines, state);
+  if (state.phase === 'running') operatorLine(lines, state);
   outcomeLines(lines, state);
   lines.push('');
   sectorLines(lines, state, (id) => extras.isLinked(id));

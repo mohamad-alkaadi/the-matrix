@@ -2,7 +2,7 @@ import type { Action, PlayerCommand } from '../types/events.ts';
 
 const PLAIN_ACTIONS: ReadonlySet<string> = new Set<Action>([
   'LEFT', 'RIGHT', 'SPRINT', 'HOLD', 'SCAN', 'RELEASE',
-  'EXTRACT', 'GARRISON', 'RECALL', 'PAUSE', 'RESTART', 'QUIT',
+  'EXTRACT', 'SCRAMBLE', 'HARDLINE', 'GARRISON', 'RECALL', 'PAUSE', 'RESTART', 'QUIT',
 ]);
 
 function isPlainAction(token: string): token is Action {

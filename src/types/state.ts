@@ -18,6 +18,10 @@ export interface Sector {
   radarHeat: number;
   /** Agent alarm level raised by rebel victories. */
   escalation: number;
+  /** Remaining Signal Scramble time. */
+  scrambleTicks: number;
+  /** Biometric tell frame shown in the sector window; 0 means none. */
+  tell: number;
 }
 
 export interface RebelProfile {
@@ -39,6 +43,17 @@ export interface Member {
   sectorId: number;
   garrisoned: boolean;
   isLeader: boolean;
+  /** Set on the member that represents The One once it leads the squad. */
+  isOne?: boolean;
+}
+
+/** A ringing exit line in one sector's rain. */
+export interface Payphone {
+  sectorId: number;
+  column: number;
+  /** World height of the glyph, in [0, WORLD_HEIGHT). */
+  y: number;
+  ticks: number;
 }
 
 export interface Squad {
@@ -47,7 +62,7 @@ export interface Squad {
   sectorId: number;
   trace: number;
   lockdownTicks: number;
-  extractTicks: number;
+  payphone: Payphone | null;
   transitTicks: number;
   sprintTicks: number;
   holding: boolean;
@@ -70,12 +85,23 @@ export interface SmithState {
   assaultTicks: number;
 }
 
+export type Ability = 'scramble' | 'hardline';
+
+export interface Operator {
+  /** 0..100. */
+  bandwidth: number;
+  /** Ability waiting for a sector digit. */
+  armed: Ability | null;
+  armTicks: number;
+}
+
 export interface SimulationState {
   tick: number;
   phase: Phase;
   paused: boolean;
   sectors: Sector[];
   squad: Squad;
+  operator: Operator;
   anomaly: Anomaly | null;
   discovery: number;
   /** Global stability, 0..100. */

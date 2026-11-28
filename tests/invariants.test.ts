@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SECTOR_WIDTH, WORLD_HEIGHT } from '../src/config/simulation.ts';
 import type { Simulation } from '../src/engine/createSimulation.ts';
-import { rosterSize } from '../src/entities/squadQueries.ts';
+import { oneLeads, rosterSize } from '../src/entities/squadQueries.ts';
 import type { Action } from '../src/types/events.ts';
 import { deployed, press, run } from './helpers.ts';
 
 const ACTIONS: Action[] = [
-  'LEFT', 'RIGHT', 'SPRINT', 'HOLD', 'SCAN', 'RELEASE', 'EXTRACT', 'GARRISON', 'RECALL', 'DIGIT',
+  'LEFT', 'RIGHT', 'SPRINT', 'HOLD', 'SCAN', 'RELEASE', 'EXTRACT', 'SCRAMBLE', 'HARDLINE', 'GARRISON', 'RECALL', 'DIGIT',
   'RESTART',
 ];
 
@@ -26,6 +26,8 @@ function checkInvariants(sim: Simulation): void {
   const placed = state.squad.members.filter((m) => m.sectorId > 0).map((m) => m.id);
   assert.deepEqual(seen.sort((a, b) => a - b), placed.sort((a, b) => a - b));
   assert.ok(rosterSize(state) <= 5, `roster ${rosterSize(state)}`);
+  assert.ok(!oneLeads(state) || state.anomaly, 'The One leads without an anomaly');
+  assert.ok(state.operator.bandwidth >= 0 && state.operator.bandwidth <= 100);
 }
 
 test('random play never breaks column, squad or range invariants', () => {

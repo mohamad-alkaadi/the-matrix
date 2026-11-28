@@ -1,4 +1,5 @@
 import { STATUS } from '../config/status.ts';
+import type { Entity } from '../types/entity.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
 import type { Member, Sector } from '../types/state.ts';
 import { resetToCivilian } from './entityFactory.ts';
@@ -13,6 +14,16 @@ export function placeMember(context: MechanicContext, member: Member, sector: Se
   entity.memberId = member.id;
   entity.hiddenCandidate = false;
   member.sectorId = sector.id;
+  if (member.isOne) embodyOne(context, entity, sector.id);
+}
+
+/** The anomaly follows The One's body from sector to sector. */
+function embodyOne(context: MechanicContext, entity: Entity, sectorId: number): void {
+  entity.status = STATUS.neo;
+  const { anomaly } = context.state;
+  if (!anomaly) return;
+  anomaly.sectorId = sectorId;
+  anomaly.entityId = entity.id;
 }
 
 export function withdrawMember(context: MechanicContext, member: Member): void {
@@ -20,6 +31,7 @@ export function withdrawMember(context: MechanicContext, member: Member): void {
   const entity = sector ? findMemberEntity(sector, member.id) : undefined;
   if (entity) resetToCivilian(context.state, entity, context.rng);
   member.sectorId = 0;
+  if (member.isOne && context.state.anomaly) context.state.anomaly.sectorId = 0;
 }
 
 export function removeMember(context: MechanicContext, member: Member): void {
@@ -56,4 +68,5 @@ export function relocateSquad(context: MechanicContext, sectorId: number): void 
   squad.sectorId = sector ? sector.id : 0;
   squad.holding = false;
   squad.sprintTicks = 0;
+  squad.payphone = null;
 }

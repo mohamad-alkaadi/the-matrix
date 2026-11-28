@@ -18,12 +18,23 @@ function encodeFlags(state: SimulationState, sector: Sector): number {
   if (squadHere) flags |= FRAME_FLAG.squad;
   if (state.phase === 'observer') flags |= FRAME_FLAG.observer;
   if (squadHere && state.squad.lockdownTicks > 0) flags |= FRAME_FLAG.lockdown;
+  if (sector.scrambleTicks > 0) flags |= FRAME_FLAG.scrambled;
   return flags;
+}
+
+/** Optional "payphone column + 1 (0 none), payphone y*10, tell code". */
+function encodeTrailer(state: SimulationState, sector: Sector): string {
+  const { payphone } = state.squad;
+  const phone = payphone?.sectorId === sector.id ? payphone : null;
+  if (!phone && sector.tell === 0) return '';
+  const column = phone ? phone.column + 1 : 0;
+  return `,${column},${phone ? Math.floor(phone.y * 10) : 0},${sector.tell}`;
 }
 
 /**
  * "F" followed by comma separated integers: a 5 value header (tick, sector,
- * disruption, heat, flags) then 6 per entity (id, column, y*10, speed, status, glyph).
+ * disruption, heat, flags) then 6 per entity (id, column, y*10, speed, status, glyph),
+ * then the optional trailer.
  */
 export function encodeFrame(state: SimulationState, sector: Sector): string {
   const heat = Math.round(sector.radarHeat * 100);
@@ -32,7 +43,7 @@ export function encodeFrame(state: SimulationState, sector: Sector): string {
     const speed = e.held ? 0 : Math.round(e.speed * e.speedScale);
     line += `,${e.id},${e.column},${Math.floor(e.y * 10)},${speed},${e.status},${e.glyph}`;
   }
-  return `${line}\n`;
+  return `${line}${encodeTrailer(state, sector)}\n`;
 }
 
 /** Parses "H <sector> <pid>" and "K <token>"; null for anything malformed. */

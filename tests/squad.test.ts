@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SECTOR_WIDTH } from '../src/config/simulation.ts';
 import { STATUS } from '../src/config/status.ts';
-import { manifestAnomaly } from '../src/entities/anomalyOps.ts';
+import { destroyAnomaly, manifestAnomaly } from '../src/entities/anomalyOps.ts';
 import { rosterSize } from '../src/entities/squadQueries.ts';
 import type { Simulation } from '../src/engine/createSimulation.ts';
 import { addFollower, defeatLeader, deployed, press, run } from './helpers.ts';
@@ -63,6 +63,7 @@ test('observer mode locks input and recovers to 100% stability', () => {
   for (const sector of state.sectors) sector.disruption = 90;
   run(sim, 1);
   defeatLeader(sim);
+  destroyAnomaly(sim.context, 'was erased');
   for (const key of ['DIGIT', 'PAUSE', 'SCAN', 'EXTRACT'] as const) press(sim, key, 2);
   assert.equal(state.paused, false);
   assert.equal(state.squad.members.length, 0);

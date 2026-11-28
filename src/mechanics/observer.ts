@@ -10,6 +10,8 @@ import type { Sector } from '../types/state.ts';
 function calmSector(context: MechanicContext, sector: Sector): void {
   sector.scanFreezeTicks = 0;
   sector.escalation = 0;
+  sector.scrambleTicks = 0;
+  sector.tell = 0;
   for (const entity of sector.entities) {
     if (entity.isSmith) resetToCivilian(context.state, entity, context.rng);
   }
@@ -37,6 +39,8 @@ function restart(context: MechanicContext, command: PlayerCommand): void {
 
 /** Once the squad is wiped out, input is locked to restarting or quitting. */
 export function registerObserver(context: MechanicContext): void {
-  context.bus.on('squadWiped', ({ reason }) => enter(context, reason));
+  context.bus.on('squadWiped', ({ reason, resolved }) => {
+    if (!resolved) enter(context, reason);
+  });
   context.bus.on('command', (command) => restart(context, command));
 }

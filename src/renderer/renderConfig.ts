@@ -1,7 +1,9 @@
 import { KEYMAP, WORKER_HELP } from '../config/controls.ts';
 import { FRAME_FLAG_LABELS } from '../config/ipc.ts';
-import { HEAD_GLYPHS, RAIN_GLYPHS, STATUS_COLORS, TRAIL, UI } from '../config/palette.ts';
+import { PAYPHONE } from '../config/extraction.ts';
+import { HEAD_GLYPHS, PAYPHONE_COLORS, RAIN_GLYPHS, STATUS_COLORS, TRAIL, UI } from '../config/palette.ts';
 import { SECTOR_WIDTH, WORLD_HEIGHT } from '../config/simulation.ts';
+import { TELL_FRAMES } from '../config/tells.ts';
 import type { RenderConfig } from '../types/ipc.ts';
 
 export function buildRenderConfig(): RenderConfig {
@@ -18,5 +20,9 @@ export function buildRenderConfig(): RenderConfig {
     keymap: KEYMAP,
     help: WORKER_HELP,
     flagLabels: FRAME_FLAG_LABELS,
+    payphoneGlyph: PAYPHONE.glyph,
+    payphoneColors: PAYPHONE_COLORS,
+    payphoneBlinkTicks: PAYPHONE.blinkTicks,
+    tells: TELL_FRAMES,
   };
 }

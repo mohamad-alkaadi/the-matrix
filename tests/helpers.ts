@@ -1,3 +1,4 @@
+import { SECTOR_WIDTH } from '../src/config/simulation.ts';
 import { STATUS } from '../src/config/status.ts';
 import { createSimulation, type Simulation } from '../src/engine/createSimulation.ts';
 import { placeMember } from '../src/entities/squadOps.ts';
@@ -31,6 +32,15 @@ export function addFollower(sim: Simulation, guard = false): Member {
   state.squad.members.push(member);
   placeMember(sim.context, member, state.sectors[state.squad.sectorId - 1]!);
   return member;
+}
+
+/** Steps the leader column by column until it reaches the ringing payphone. */
+export function walkToPayphone(sim: Simulation): void {
+  const { state } = sim.context;
+  for (let i = 0; i < SECTOR_WIDTH && state.squad.payphone; i++) {
+    const away = state.squad.payphone.column - leaderEntity(state)!.column;
+    press(sim, away < 0 ? 'LEFT' : 'RIGHT');
+  }
 }
 
 /** Makes the first Agent in sector 1 attack the leader and win. */

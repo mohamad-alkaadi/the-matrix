@@ -36,4 +36,5 @@ export function destroyAnomaly(context: MechanicContext, reason: string): void {
   context.state.anomaly = null;
   context.state.discovery = 0;
   addLog(context.state, `${TIERS[anomaly.tier].label} ${reason}.`);
+  context.bus.emit('anomalyDestroyed', { sectorId: anomaly.sectorId });
 }

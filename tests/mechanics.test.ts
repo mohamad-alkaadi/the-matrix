@@ -6,7 +6,7 @@ import { leaderEntity, teammateCount } from '../src/entities/squadQueries.ts';
 import type { Simulation } from '../src/engine/createSimulation.ts';
 import { rollTier } from '../src/mechanics/anomalyDiscovery.ts';
 import type { Entity } from '../src/types/entity.ts';
-import { deployed, press, run } from './helpers.ts';
+import { deployed, press, run, walkToPayphone } from './helpers.ts';
 
 /** Puts a candidate with the given INT beside the leader and recruits it. */
 function recruit(sim: Simulation, intelligence: number): Entity {
@@ -151,7 +151,7 @@ test('a missed extraction window captures a lone leader', () => {
 test('extraction takes the squad off-grid', () => {
   const sim = deployed(1);
   press(sim, 'EXTRACT');
-  run(sim, 90);
+  walkToPayphone(sim);
   assert.equal(sim.context.state.squad.sectorId, 0);
   assert.equal(sim.context.state.squad.trace, 0);
 });

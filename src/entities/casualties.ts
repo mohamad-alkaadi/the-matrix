@@ -23,7 +23,7 @@ export function takeCasualty(
 ): void {
   const member = pickCasualty(context.state.squad, preferGuards);
   if (!member) {
-    context.bus.emit('squadWiped', { reason: `${cause}: your leader is gone.` });
+    context.bus.emit('squadWiped', { reason: `${cause}: your leader is gone.`, resolved: false });
     return;
   }
   removeMember(context, member);

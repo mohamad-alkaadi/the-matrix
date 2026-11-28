@@ -5,10 +5,13 @@ import { registerAnomalyClashes } from './anomalyClashes.ts';
 import { registerAnomalyDiscovery } from './anomalyDiscovery.ts';
 import { registerAnomalyDistortion } from './anomalyDistortion.ts';
 import { registerAutoRecovery } from './autoRecovery.ts';
+import { registerBandwidth } from './bandwidth.ts';
+import { registerBiometricTell } from './biometricTell.ts';
 import { registerCandidates } from './candidates.ts';
 import { registerCombat } from './combat.ts';
 import { registerDetection } from './detection.ts';
 import { registerDisruption } from './disruption.ts';
+import { registerEmergencyHardline } from './emergencyHardline.ts';
 import { registerEscalation } from './escalation.ts';
 import { registerExtraction } from './extraction.ts';
 import { registerJoining } from './joining.ts';
@@ -21,20 +24,24 @@ import { registerRouting } from './routing.ts';
 import { registerScan } from './scan.ts';
 import { registerSettlement } from './settlement.ts';
 import { registerSetup } from './setup.ts';
+import { registerSignalScramble } from './signalScramble.ts';
 import { registerSmithProtocol } from './smithProtocol.ts';
 import { registerSquadControl } from './squadControl.ts';
 import { registerStability } from './stability.ts';
+import { registerSuccession } from './succession.ts';
 import { registerSwarmAssault } from './swarmAssault.ts';
 import { registerWall } from './wall.ts';
 
 /**
  * Subscription order is execution order. Disruption sources must precede
- * settlement; agentConversion must precede joining.
+ * settlement; agentConversion must precede joining; succession must precede
+ * observer; routing must precede bandwidth, which disarms on the target digit.
  */
 const MECHANICS: readonly Mechanic[] = [
-  registerSetup, registerObserver, registerSquadControl, registerRouting,
+  registerSetup, registerSuccession, registerObserver, registerSquadControl, registerRouting,
   registerCandidates, registerRadar, registerScan, registerAgentConversion, registerJoining,
-  registerAgents, registerCombat, registerEscalation, registerExtraction, registerDetection,
+  registerBiometricTell, registerBandwidth,
+  registerAgents, registerSignalScramble, registerCombat, registerEscalation, registerExtraction, registerEmergencyHardline, registerDetection,
   registerAnomalyDiscovery, registerRosterLimit, registerAnomalyDistortion, registerAnomalyClashes,
   registerDisruption, registerAutoRecovery, registerSmithProtocol, registerSwarmAssault,
   registerSettlement, registerWall, registerLimbo, registerStability, registerOutcome,

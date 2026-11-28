@@ -5,6 +5,8 @@ export const DISRUPTION = {
   anomalyLocal: 1.5,
   anomalyGlobal: 1.2,
   autoRecovery: 0.35,
+  /** Faster repair once no rebel remains, so it can be watched. */
+  observerRecovery: 1.5,
   limboEnter: 60,
   limboExit: 50,
   limboConvertPerSecond: 4,
@@ -22,11 +24,27 @@ export const WALL = {
 } as const;
 
 export const SMITH = {
-  siegeSeconds: 60,
-  initialPerSector: 2,
-  maxPerSector: 6,
-  spawnSeconds: 3,
-  recoveryPerSmith: 0.04,
+  siegeSeconds: 45,
+  initialPerSector: 3,
+  maxPerSector: 8,
+  spawnSeconds: 2,
+  recoveryPerSmith: 0.06,
   /** Sector disruption at or above this counts as 0% stability. */
   victoryDisruption: 99.5,
+} as const;
+
+/**
+ * Until victory the swarm assaults the squad. A shielding anomaly stops every
+ * assault, escorts stop most of them, and otherwise each one claims a rebel.
+ */
+export const SWARM = {
+  assaultSeconds: 5,
+  /** A Standard Neo needs this much power to shield the squad. */
+  shieldPower: 85,
+  /** Followers travelling with an on-grid leader needed to count as protection. */
+  escortsRequired: 2,
+  escortBreachChance: 0.35,
+  /** The siege weakens The One's odds and sharpens its losses. */
+  anomalyOddsPenalty: 0.2,
+  anomalyLossMultiplier: 3,
 } as const;

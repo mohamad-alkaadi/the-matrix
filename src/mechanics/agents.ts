@@ -1,18 +1,13 @@
-import { AGENTS } from '../config/agents.ts';
+import { AGENTS, ESCALATION } from '../config/agents.ts';
 import { STATUS } from '../config/status.ts';
-import { turnIntoAgent } from '../entities/entityFactory.ts';
-import { countAgents, randomCivilian } from '../entities/sectorQueries.ts';
+import { spawnAgent } from '../entities/agentOps.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
 import type { Sector } from '../types/state.ts';
 import { driveAgent } from './agentMotion.ts';
 
 function reinforce(context: MechanicContext, sector: Sector, dt: number): void {
-  const extra = Math.floor(sector.disruption / AGENTS.disruptionPerExtra);
-  const allowed = Math.min(AGENTS.maxPerSector, AGENTS.initialPerSector + extra);
-  if (countAgents(sector, false) >= allowed) return;
-  if (context.rng() >= AGENTS.spawnChancePerSecond * dt) return;
-  const entity = randomCivilian(sector, context.rng);
-  if (entity) turnIntoAgent(entity, false);
+  const alarm = 1 + sector.escalation * ESCALATION.spawnBoost;
+  if (context.rng() < AGENTS.spawnChancePerSecond * alarm * dt) spawnAgent(context, sector);
 }
 
 function patrol(context: MechanicContext, sector: Sector): void {

@@ -2,8 +2,8 @@ import { DETECTION } from '../config/agents.ts';
 import { UI } from '../config/palette.ts';
 import { SQUAD } from '../config/rebels.ts';
 import { TICK_RATE } from '../config/simulation.ts';
-import { squadNoise } from '../entities/squadQueries.ts';
-import type { Member, SimulationState, Squad } from '../types/state.ts';
+import { rosterSize, squadNoise } from '../entities/squadQueries.ts';
+import type { Anomaly, Member, SimulationState, Squad } from '../types/state.ts';
 import { bar, paint, percent } from './format.ts';
 
 function secondsLeft(ticks: number): string {
@@ -25,6 +25,11 @@ function memberLine(member: Member): string {
   return `  ${paint(UI.rebel, member.name.padEnd(9))} ${role.padEnd(9)} ${place.padEnd(10)} noise ${String(member.noise).padStart(3)}  capability ${member.capability}`;
 }
 
+function anomalyMemberLine(anomaly: Anomaly): string {
+  const place = `sector ${anomaly.sectorId}`.padEnd(10);
+  return `  ${paint(UI.anomaly, 'The One'.padEnd(9))} autonomous ${place} power ${Math.floor(anomaly.power)}`;
+}
+
 function candidateLine(lines: string[], state: SimulationState): void {
   const { pendingTargetId, sectorId } = state.squad;
   const target = state.sectors[sectorId - 1]?.entities.find((e) => e.id === pendingTargetId);
@@ -35,10 +40,11 @@ function candidateLine(lines: string[], state: SimulationState): void {
 
 export function squadLines(lines: string[], state: SimulationState): void {
   const { squad } = state;
-  const team = squad.members.length - 1;
   const heat = (state.sectors[squad.sectorId - 1]?.radarHeat ?? 0) * 100;
-  lines.push(paint(UI.title, `SQUAD ${team}/${SQUAD.maxTeammates} teammates`) + `   noise ${squadNoise(squad)}`);
+  const size = `SQUAD ${rosterSize(state)}/${SQUAD.maxMembers} members`;
+  lines.push(paint(UI.title, size) + `   noise ${squadNoise(squad)}`);
   for (const member of squad.members) lines.push(memberLine(member));
+  if (state.anomaly) lines.push(anomalyMemberLine(state.anomaly));
   lines.push(`  TRACE ${bar(squad.trace, 20, UI.bad)} ${percent(squad.trace)}  ${alertText(squad)}`);
   lines.push(`  RADAR ${bar(heat, 20, UI.warn)} ${heat >= 99 ? paint(UI.warn, 'ON TARGET') : percent(heat)}`);
   candidateLine(lines, state);

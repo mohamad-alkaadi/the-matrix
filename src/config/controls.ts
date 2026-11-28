@@ -1,6 +1,6 @@
 const letters: Record<string, string> = {
   a: 'LEFT', d: 'RIGHT', w: 'SPRINT', s: 'HOLD', ' ': 'HOLD', x: 'RELEASE',
-  e: 'EXTRACT', g: 'GARRISON', r: 'RECALL', p: 'PAUSE', q: 'QUIT',
+  e: 'EXTRACT', g: 'GARRISON', r: 'RECALL', p: 'PAUSE', n: 'RESTART', q: 'QUIT',
 };
 
 function buildKeymap(): Record<string, string> {
@@ -22,5 +22,5 @@ export const WORKER_HELP = 'ENTER scan  Q quit';
 
 export const COMMAND_HELP: string[] = [
   'A/D or ←/→ move   W/↑ sprint   S/↓/SPACE freeze in place   ENTER scan, ENTER again recruit',
-  'X release target   1-9,0 route squad to sector   E extract   G garrison   R recall   P pause   Q quit',
+  'X release target   1-9,0 route squad to sector   E extract   G guard   R recall   P pause   Q quit',
 ];

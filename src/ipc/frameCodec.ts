@@ -16,6 +16,7 @@ function encodeFlags(state: SimulationState, sector: Sector): number {
   if (state.smith.active) flags |= FRAME_FLAG.smith;
   if (state.paused) flags |= FRAME_FLAG.paused;
   if (squadHere) flags |= FRAME_FLAG.squad;
+  if (state.phase === 'observer') flags |= FRAME_FLAG.observer;
   if (squadHere && state.squad.lockdownTicks > 0) flags |= FRAME_FLAG.lockdown;
   return flags;
 }

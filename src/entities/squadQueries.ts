@@ -1,3 +1,4 @@
+import { SQUAD } from '../config/rebels.ts';
 import type { Entity } from '../types/entity.ts';
 import type { Member, SimulationState, Squad } from '../types/state.ts';
 import { findMemberEntity } from './sectorQueries.ts';
@@ -16,6 +17,15 @@ export function squadNoise(squad: Squad): number {
 
 export function teammateCount(squad: Squad): number {
   return Math.max(0, squad.members.length - 1);
+}
+
+/** Slots in use: every rebel plus The One while it is alive. */
+export function rosterSize(state: SimulationState): number {
+  return state.squad.members.length + (state.anomaly ? 1 : 0);
+}
+
+export function hasOpenSlot(state: SimulationState): boolean {
+  return rosterSize(state) < SQUAD.maxMembers;
 }
 
 export function findMember(squad: Squad, memberId: number): Member | undefined {

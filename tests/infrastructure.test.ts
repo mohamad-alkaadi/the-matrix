@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { encodeFrame, parseWorkerMessage } from '../src/ipc/frameCodec.ts';
 import { createLineSplitter } from '../src/ipc/lineSplitter.ts';
 import { parseCliArgs } from '../src/spawner/cliArgs.ts';
 import { shellCommand } from '../src/spawner/quoting.ts';
+import { sweepStaleWorkerDirs } from '../src/spawner/staleWorkerDirs.ts';
 import { encodedWorkerCommand } from '../src/spawner/windows.ts';
 import { buildWorkerLaunch } from '../src/spawner/workerCommand.ts';
 import { prepareWorkerScript } from '../src/spawner/workerScript.ts';
@@ -47,4 +51,21 @@ test('every launcher caps the worker heap', () => {
   assert.match(shellCommand(launch), /'NODE_OPTIONS=--max-old-space-size=48'/);
   const command = Buffer.from(encodedWorkerCommand(launch), 'base64').toString('utf16le');
   assert.match(command, /^\$env:NODE_OPTIONS='--max-old-space-size=48'; & /);
+});
+
+test('startup sweep removes only stale worker folders', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sweep-test-'));
+  const make = (name: string, file?: string): string => {
+    mkdirSync(join(root, name));
+    if (file) writeFileSync(join(root, name, file), '');
+    return name;
+  };
+  make('matrix-sim-Ab12Cd', 'sectorRainWorker.mjs');
+  make('matrix-sim-Zz99zz');
+  const kept = [make('matrix-sim-Keep01', 'notes.txt'), make('matrix-sim-notes'), make('other-Ab12Cd')];
+  writeFileSync(join(root, 'matrix-sim-File01'), '');
+  symlinkSync(join(root, kept[0]!), join(root, 'matrix-sim-Link01'));
+  assert.equal(sweepStaleWorkerDirs(root), 2);
+  assert.deepEqual(readdirSync(root).sort(), [...kept, 'matrix-sim-File01', 'matrix-sim-Link01'].sort());
+  rmSync(root, { recursive: true, force: true });
 });

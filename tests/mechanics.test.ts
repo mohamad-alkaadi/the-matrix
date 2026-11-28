@@ -35,7 +35,7 @@ function outcomes(intelligence: number): { agents: number; joins: number } {
 
 test('INT below 5 usually snaps into an Agent and never joins', () => {
   const { agents, joins } = outcomes(4);
-  assert.ok(agents > 120 && agents < 180, `agents ${agents}`);
+  assert.ok(agents > 170 && agents < 198, `agents ${agents}`);
   assert.equal(joins, 0);
 });
 
@@ -106,6 +106,8 @@ test('standard Neo at power 80 breaches and starts the Smith Protocol', () => {
 
 test('prime Neo never loses a clash', () => {
   const sim = deployed();
+  press(sim, 'EXTRACT');
+  run(sim, 90);
   manifestAnomaly(sim.context, 'prime', 2);
   run(sim, 2000);
   assert.equal(sim.context.state.anomaly?.power, 100);
@@ -143,7 +145,7 @@ test('a missed extraction window captures a lone leader', () => {
   const sim = deployed(1);
   sim.context.state.squad.trace = 100;
   for (let i = 0; i < 600; i++) run(sim, 1);
-  assert.equal(sim.context.state.phase, 'lost');
+  assert.equal(sim.context.state.phase, 'observer');
 });
 
 test('extraction takes the squad off-grid', () => {

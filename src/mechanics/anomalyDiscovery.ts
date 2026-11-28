@@ -14,7 +14,7 @@ export function rollTier(rng: Rng): AnomalyTier {
 
 function search(context: MechanicContext, dt: number): void {
   const { state, rng } = context;
-  if (state.anomaly) return;
+  if (state.anomaly || state.phase !== 'running') return;
   const team = teammateCount(state.squad);
   const rate = ANOMALY.discoveryBasePerSecond + team * ANOMALY.discoveryPerTeammatePerSecond;
   state.discovery = Math.min(100, state.discovery + rate * dt);

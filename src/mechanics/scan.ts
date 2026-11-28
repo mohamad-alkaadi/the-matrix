@@ -1,10 +1,9 @@
 import { RADAR } from '../config/radar.ts';
-import { SQUAD } from '../config/rebels.ts';
 import { seconds } from '../config/simulation.ts';
 import { STATUS } from '../config/status.ts';
 import { findEntity } from '../entities/sectorQueries.ts';
 import { releasePending } from '../entities/squadOps.ts';
-import { leaderEntity, teammateCount } from '../entities/squadQueries.ts';
+import { hasOpenSlot, leaderEntity } from '../entities/squadQueries.ts';
 import { addLog, findSector, isLive } from '../entities/stateOps.ts';
 import type { Entity } from '../types/entity.ts';
 import type { PlayerCommand } from '../types/events.ts';
@@ -39,7 +38,7 @@ function reveal(context: MechanicContext, sector: Sector, column: number): void 
 function attempt(context: MechanicContext, sector: Sector): void {
   const { squad } = context.state;
   const entity = findEntity(sector, squad.pendingTargetId);
-  if (!entity || teammateCount(squad) >= SQUAD.maxTeammates) {
+  if (!entity || !hasOpenSlot(context.state)) {
     addLog(context.state, 'Squad is full: target released.');
     releasePending(context);
     return;

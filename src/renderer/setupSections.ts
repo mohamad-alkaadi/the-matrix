@@ -22,8 +22,10 @@ export function setupLines(lines: string[], state: SimulationState): void {
 }
 
 export function outcomeLines(lines: string[], state: SimulationState): void {
-  if (state.phase !== 'won' && state.phase !== 'lost') return;
+  if (state.phase !== 'won' && state.phase !== 'observer') return;
   const color = state.phase === 'won' ? UI.good : UI.bad;
-  const title = state.phase === 'won' ? 'THE MATRIX HAS FALLEN' : 'SIMULATION LOST';
-  lines.push('', paint(color, `*** ${title} ***`), paint(UI.text, `${state.outcome}  Press Q to quit.`));
+  const title = state.phase === 'won' ? 'THE MATRIX HAS FALLEN' : 'OBSERVER MODE';
+  lines.push('', paint(color, `*** ${title} ***`), paint(UI.text, state.outcome));
+  if (state.phase === 'observer') lines.push(paint(UI.dim, 'Input locked. The Matrix is repairing itself.'));
+  lines.push(paint(UI.text, 'Press N to restart or Q to quit.'));
 }

@@ -1,5 +1,6 @@
 import { socketPath } from '../ipc/socketPath.ts';
 import { selectSpawner } from '../spawner/selectSpawner.ts';
+import { sweepStaleWorkerDirs } from '../spawner/staleWorkerDirs.ts';
 import { buildWorkerLaunch } from '../spawner/workerCommand.ts';
 import { prepareWorkerScript, type WorkerScript } from '../spawner/workerScript.ts';
 import type { CliOptions } from '../types/spawner.ts';
@@ -41,6 +42,8 @@ export async function runMaster(options: CliOptions): Promise<void> {
   session.spawner = selectSpawner(options, (message) => session.notify(message));
   const path = socketPath();
   await session.server.listen(path);
+  // Owning the socket proves any leftover worker folder belongs to a dead run.
+  sweepStaleWorkerDirs();
   const script = prepareWorkerScript();
   superviseSession(session, script);
   session.start();

@@ -13,7 +13,7 @@ export const RADAR = {
 export const RECRUITMENT = {
   /** Candidates below this intelligence are unstable. */
   unstableIntelligence: 5,
-  agentSnapChance: 0.75,
+  agentSnapChance: 0.92,
   joinChance: 0.7,
   agentSnapTrace: 20,
 } as const;

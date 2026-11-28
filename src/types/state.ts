@@ -1,6 +1,6 @@
 import type { Entity } from './entity.ts';
 
-export type Phase = 'chooseProfile' | 'chooseSector' | 'running' | 'won' | 'lost';
+export type Phase = 'chooseProfile' | 'chooseSector' | 'running' | 'won' | 'observer';
 
 export type AnomalyTier = 'falseProphet' | 'standard' | 'prime';
 
@@ -16,6 +16,8 @@ export interface Sector {
   collapsed: boolean;
   scanFreezeTicks: number;
   radarHeat: number;
+  /** Agent alarm level raised by rebel victories. */
+  escalation: number;
 }
 
 export interface RebelProfile {
@@ -65,6 +67,7 @@ export interface SmithState {
   active: boolean;
   siegeTicks: number;
   spawnTicks: number;
+  assaultTicks: number;
 }
 
 export interface SimulationState {

@@ -3,6 +3,7 @@ import * as nodeModule from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WORKER_DIR_PREFIX, WORKER_FILE } from './staleWorkerDirs.ts';
 
 export interface WorkerScript {
   path: string;
@@ -39,8 +40,8 @@ function stripQuietly(strip: (code: string) => string, code: string): string {
 export function prepareWorkerScript(): WorkerScript {
   const strip = nodeModule.stripTypeScriptTypes;
   if (typeof strip !== 'function') return sourceScript();
-  const folder = mkdtempSync(join(tmpdir(), 'matrix-sim-'));
-  const path = join(folder, 'sectorRainWorker.mjs');
+  const folder = mkdtempSync(join(tmpdir(), WORKER_DIR_PREFIX));
+  const path = join(folder, WORKER_FILE);
   writeFileSync(path, stripQuietly(strip, readFileSync(SOURCE, 'utf8')));
   return { path, loaderArgs: [], dispose: () => rmSync(folder, { recursive: true, force: true }) };
 }

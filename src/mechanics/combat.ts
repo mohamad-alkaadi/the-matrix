@@ -1,8 +1,9 @@
 import { COMBAT } from '../config/agents.ts';
-import { resetToCivilian } from '../entities/entityFactory.ts';
+import { resetToCivilian, turnIntoAgent } from '../entities/entityFactory.ts';
 import { removeMember } from '../entities/squadOps.ts';
 import { findMember } from '../entities/squadQueries.ts';
 import { addLog } from '../entities/stateOps.ts';
+import type { Entity } from '../types/entity.ts';
 import type { SimulationEventMap } from '../types/events.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
 import type { Member } from '../types/state.ts';
@@ -13,7 +14,18 @@ function addTrace(context: MechanicContext, member: Member, amount: number): voi
   squad.trace = Math.min(100, squad.trace + amount);
 }
 
-function lose(context: MechanicContext, member: Member): void {
+/** A leader with no teammates is overwritten by the Agent that beats them. */
+function overwrite(context: MechanicContext, member: Member, entity: Entity): void {
+  turnIntoAgent(entity, context.state.smith.active);
+  member.sectorId = 0;
+  context.bus.emit('squadWiped', { reason: `${member.name} was overwritten by an Agent.` });
+}
+
+function lose(context: MechanicContext, member: Member, entity: Entity): void {
+  if (member.isLeader && context.state.squad.members.length === 1) {
+    overwrite(context, member, entity);
+    return;
+  }
   addTrace(context, member, COMBAT.lossTrace);
   if (member.garrisoned && context.rng() < COMBAT.garrisonLossChance) {
     removeMember(context, member);
@@ -28,12 +40,13 @@ function fight(context: MechanicContext, clash: SimulationEventMap['agentCollisi
   if (!member) return;
   const odds = COMBAT.baseWin + member.capability * COMBAT.winPerCapability;
   if (context.rng() >= odds) {
-    lose(context, member);
+    lose(context, member, clash.target);
     return;
   }
   resetToCivilian(context.state, clash.agent, context.rng);
   addTrace(context, member, COMBAT.winTrace);
   addLog(context.state, `${member.name} destroyed an Agent in sector ${clash.sectorId}.`);
+  context.bus.emit('agentDefeated', { sectorId: clash.sectorId });
 }
 
 /** Resolves Agent attacks on rebels. */

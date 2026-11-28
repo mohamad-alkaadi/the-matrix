@@ -1,4 +1,5 @@
 import { ANOMALY, TIERS } from '../config/anomaly.ts';
+import { SWARM } from '../config/endgame.ts';
 import { seconds } from '../config/simulation.ts';
 import { STATUS } from '../config/status.ts';
 import { destroyAnomaly } from '../entities/anomalyOps.ts';
@@ -7,7 +8,7 @@ import { findEntity, isCivilian } from '../entities/sectorQueries.ts';
 import { findSector } from '../entities/stateOps.ts';
 import type { Entity } from '../types/entity.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
-import type { Sector } from '../types/state.ts';
+import type { Anomaly, Sector } from '../types/state.ts';
 
 /** The nearest Agent or civilian, so rebels crowding the anomaly cannot stall its growth. */
 function nearestHost(sector: Sector, column: number): Entity | undefined {
@@ -41,17 +42,25 @@ function provoke(context: MechanicContext): void {
   if (agent) context.bus.emit('agentCollision', { sectorId: sector.id, agent, target });
 }
 
+/** Prime Neo wins every encounter, siege or not. */
+function clashOdds(anomaly: Anomaly, siege: boolean): number {
+  const rules = TIERS[anomaly.tier];
+  const odds = rules.winBase + anomaly.power * rules.winPerPower;
+  if (anomaly.tier === 'prime' || !siege) return odds;
+  return Math.min(1, odds) - SWARM.anomalyOddsPenalty;
+}
+
 function resolve(context: MechanicContext, agent: Entity, target: Entity): void {
   const { anomaly } = context.state;
   if (!anomaly || target.id !== anomaly.entityId) return;
   const rules = TIERS[anomaly.tier];
-  const odds = rules.winBase + anomaly.power * rules.winPerPower;
-  if (context.rng() < odds) {
+  const siege = context.state.smith.active;
+  if (context.rng() < clashOdds(anomaly, siege)) {
     anomaly.power = Math.min(rules.maxPower, anomaly.power + rules.gain);
     resetToCivilian(context.state, agent, context.rng);
     return;
   }
-  anomaly.power -= rules.loss;
+  anomaly.power -= rules.loss * (siege ? SWARM.anomalyLossMultiplier : 1);
   if (anomaly.power <= 0) destroyAnomaly(context, 'fell in a system clash');
 }
 

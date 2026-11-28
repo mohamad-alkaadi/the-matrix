@@ -25,9 +25,10 @@ export const FRAME_FLAG = {
   paused: 16,
   squad: 32,
   lockdown: 64,
+  observer: 128,
 } as const;
 
 /** Worker status line labels, indexed by flag bit position. */
 export const FRAME_FLAG_LABELS: string[] = [
-  'FROZEN', 'LIMBO', 'COLLAPSED', 'SMITH PROTOCOL', 'PAUSED', 'SQUAD HERE', 'LOCKDOWN',
+  'FROZEN', 'LIMBO', 'COLLAPSED', 'SMITH PROTOCOL', 'PAUSED', 'SQUAD HERE', 'LOCKDOWN', 'OBSERVER',
 ];

@@ -1,10 +1,10 @@
 import { DETECTION } from '../config/agents.ts';
 import { seconds } from '../config/simulation.ts';
-import { removeMember } from '../entities/squadOps.ts';
+import { takeCasualty } from '../entities/casualties.ts';
 import { squadNoise } from '../entities/squadQueries.ts';
-import { addLog, endSimulation } from '../entities/stateOps.ts';
+import { addLog } from '../entities/stateOps.ts';
 import type { MechanicContext } from '../types/mechanic.ts';
-import type { Member, SimulationState } from '../types/state.ts';
+import type { SimulationState } from '../types/state.ts';
 
 function traceRate(state: SimulationState): number {
   const { squad } = state;
@@ -22,23 +22,9 @@ export function lockdownSeconds(noise: number): number {
   return Math.max(DETECTION.lockdownMinSeconds, time);
 }
 
-function noisiestTraveller(state: SimulationState): Member | undefined {
-  let pick: Member | undefined;
-  for (const m of state.squad.members) {
-    if (!m.isLeader && !m.garrisoned && (!pick || m.noise > pick.noise)) pick = m;
-  }
-  return pick;
-}
-
 function capture(context: MechanicContext): void {
-  const member = noisiestTraveller(context.state);
-  if (!member) {
-    endSimulation(context.state, 'lost', 'Agents closed in and captured your leader.');
-    return;
-  }
-  removeMember(context, member);
   context.state.squad.trace = DETECTION.traceAfterCapture;
-  addLog(context.state, `Extraction window missed: ${member.name} was captured.`);
+  takeCasualty(context, false, 'Extraction window missed');
 }
 
 function advanceLockdown(context: MechanicContext): void {

@@ -16,6 +16,8 @@ function holdBack(context: MechanicContext, mean: number): void {
 
 function enforce(context: MechanicContext): void {
   const { state } = context;
+  // An abandoned Matrix repairs itself smoothly, with nothing left to hold back.
+  if (state.phase !== 'running') return;
   const mean = meanDisruption(state);
   if (mean < WALL.rearm || canBreach(state.anomaly)) state.wallPressed = false;
   if (mean > WALL.ceiling && !canBreach(state.anomaly)) holdBack(context, mean);

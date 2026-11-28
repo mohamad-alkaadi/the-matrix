@@ -1,4 +1,5 @@
 import { TICK_RATE, WORLD_HEIGHT } from '../config/simulation.ts';
+import { isUnfolding } from '../entities/stateOps.ts';
 import type { PlayerCommand, SimulationEventMap } from '../types/events.ts';
 import type { Sector, SimulationState } from '../types/state.ts';
 import type { EventBus } from './eventBus.ts';
@@ -25,7 +26,7 @@ export class SimulationEngine {
     if (state.paused) return;
     state.tick++;
     for (const sector of state.sectors) resetModifiers(sector);
-    if (state.phase === 'running') {
+    if (isUnfolding(state)) {
       this.tickPayload.tick = state.tick;
       this.bus.emit('tick', this.tickPayload);
     }

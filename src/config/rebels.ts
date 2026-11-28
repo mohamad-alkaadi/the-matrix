@@ -14,7 +14,8 @@ export const RECRUIT_NAMES: readonly string[] = [
 ];
 
 export const SQUAD = {
-  maxTeammates: 5,
+  /** Leader, recruits and a living anomaly together. */
+  maxMembers: 5,
   /** A teammate's noise is this share of their capability. */
   noisePerCapability: 0.3,
   teammateStealth: 0.5,

@@ -3,7 +3,7 @@ import type { AnomalyTier } from './state.ts';
 
 export type Action =
   | 'LEFT' | 'RIGHT' | 'SPRINT' | 'HOLD' | 'SCAN' | 'RELEASE'
-  | 'EXTRACT' | 'GARRISON' | 'RECALL' | 'PAUSE' | 'QUIT' | 'DIGIT';
+  | 'EXTRACT' | 'GARRISON' | 'RECALL' | 'PAUSE' | 'RESTART' | 'QUIT' | 'DIGIT';
 
 export interface PlayerCommand {
   action: Action;
@@ -23,4 +23,7 @@ export interface SimulationEventMap {
   stabilityThreshold: { stability: number; threshold: number; falling: boolean };
   sectorCollapsed: { sectorId: number };
   smithProtocolStart: { stability: number };
+  agentDefeated: { sectorId: number };
+  /** The last rebel is gone. */
+  squadWiped: { reason: string };
 }

@@ -1,7 +1,9 @@
 import { ANOMALY, TIERS } from '../config/anomaly.ts';
 import { COMMAND_HELP } from '../config/controls.ts';
+import { SWARM } from '../config/endgame.ts';
 import { UI } from '../config/palette.ts';
 import { TICK_RATE } from '../config/simulation.ts';
+import { protectionLevel } from '../entities/swarmQueries.ts';
 import type { SimulationState } from '../types/state.ts';
 import { bar, paint, percent, stabilityColor } from './format.ts';
 import { sectorLines } from './sectorSections.ts';
@@ -22,6 +24,16 @@ function anomalyText(state: SimulationState): string {
   return `ANOMALY ${paint(UI.anomaly, TIERS[anomaly.tier].label)} in sector ${anomaly.sectorId}  power ${Math.floor(anomaly.power)}  ${wall}`;
 }
 
+function swarmLine(state: SimulationState): string {
+  const next = Math.ceil(state.smith.assaultTicks / TICK_RATE);
+  const level = protectionLevel(state);
+  if (level === 'shield') return paint(UI.good, 'DEFENSE: The One shields the squad');
+  const text = level === 'escort'
+    ? 'DEFENSE: escort only, assaults may break through'
+    : `UNDEFENDED: keep ${SWARM.escortsRequired} followers beside you (R) or lose a rebel`;
+  return paint(level === 'escort' ? UI.warn : UI.bad, `${text} - next assault ${next}s`);
+}
+
 function headerLines(lines: string[], state: SimulationState): void {
   const color = stabilityColor(state.stability);
   const paused = state.paused ? paint(UI.warn, '  [PAUSED]') : '';
@@ -32,6 +44,7 @@ function headerLines(lines: string[], state: SimulationState): void {
     const left = Math.ceil(state.smith.siegeTicks / TICK_RATE);
     const goal = left > 0 ? `survive ${left}s` : 'siege survived - drive every sector to 0% stability';
     lines.push(paint(UI.bad, `SMITH PROTOCOL ACTIVE: ${goal}`));
+    lines.push(swarmLine(state));
   }
   lines.push('');
 }
@@ -48,7 +61,7 @@ export function composeCommandView(state: SimulationState, extras: ViewExtras): 
   const lines: string[] = [];
   headerLines(lines, state);
   if (state.phase === 'chooseProfile' || state.phase === 'chooseSector') setupLines(lines, state);
-  else squadLines(lines, state);
+  else if (state.phase !== 'observer') squadLines(lines, state);
   outcomeLines(lines, state);
   lines.push('');
   sectorLines(lines, state, (id) => extras.isLinked(id));

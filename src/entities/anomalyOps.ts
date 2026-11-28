@@ -1,0 +1,39 @@
+import { ANOMALY, TIERS } from '../config/anomaly.ts';
+import { STATUS } from '../config/status.ts';
+import type { MechanicContext } from '../types/mechanic.ts';
+import type { Anomaly, AnomalyTier } from '../types/state.ts';
+import { resetToCivilian } from './entityFactory.ts';
+import { findEntity, randomCivilian } from './sectorQueries.ts';
+import { addLog, findSector } from './stateOps.ts';
+
+/** Whether the anomaly survives past the 80% disruption wall. */
+export function canBreach(anomaly: Anomaly | null): boolean {
+  if (!anomaly) return false;
+  if (anomaly.tier === 'prime') return true;
+  return anomaly.tier === 'standard' && anomaly.power >= ANOMALY.breachPower;
+}
+
+export function manifestAnomaly(context: MechanicContext, tier: AnomalyTier, sectorId: number): boolean {
+  const sector = findSector(context.state, sectorId);
+  const entity = sector ? randomCivilian(sector, context.rng) : undefined;
+  if (!entity) return false;
+  entity.status = STATUS.neo;
+  entity.hiddenCandidate = false;
+  context.state.anomaly = {
+    tier, sectorId, entityId: entity.id, power: TIERS[tier].startPower, clashTicks: 0,
+  };
+  addLog(context.state, `Anomaly detected in sector ${sectorId}: ${TIERS[tier].label}.`);
+  context.bus.emit('anomalyManifest', { sectorId, tier });
+  return true;
+}
+
+export function destroyAnomaly(context: MechanicContext, reason: string): void {
+  const { anomaly } = context.state;
+  if (!anomaly) return;
+  const sector = findSector(context.state, anomaly.sectorId);
+  const entity = sector ? findEntity(sector, anomaly.entityId) : undefined;
+  if (entity) resetToCivilian(context.state, entity, context.rng);
+  context.state.anomaly = null;
+  context.state.discovery = 0;
+  addLog(context.state, `${TIERS[anomaly.tier].label} ${reason}.`);
+}

@@ -1,0 +1,22 @@
+import { KEYMAP, WORKER_HELP } from '../config/controls.ts';
+import { FRAME_FLAG_LABELS } from '../config/ipc.ts';
+import { HEAD_GLYPHS, RAIN_GLYPHS, STATUS_COLORS, TRAIL, UI } from '../config/palette.ts';
+import { SECTOR_WIDTH, WORLD_HEIGHT } from '../config/simulation.ts';
+import type { RenderConfig } from '../types/ipc.ts';
+
+export function buildRenderConfig(): RenderConfig {
+  return {
+    sectorWidth: SECTOR_WIDTH,
+    worldHeight: WORLD_HEIGHT,
+    colors: STATUS_COLORS,
+    statusLineColor: UI.statusLine,
+    headGlyphs: HEAD_GLYPHS,
+    glyphBase: RAIN_GLYPHS.base,
+    glyphCount: RAIN_GLYPHS.count,
+    trailMin: TRAIL.min,
+    trailMax: TRAIL.max,
+    keymap: KEYMAP,
+    help: WORKER_HELP,
+    flagLabels: FRAME_FLAG_LABELS,
+  };
+}

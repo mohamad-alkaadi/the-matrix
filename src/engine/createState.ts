@@ -1,0 +1,44 @@
+import { CANDIDATES } from '../config/rebels.ts';
+import { AGENTS } from '../config/agents.ts';
+import { SECTOR_WIDTH } from '../config/simulation.ts';
+import { seedCandidate } from '../entities/candidateOps.ts';
+import { createHuman, turnIntoAgent } from '../entities/entityFactory.ts';
+import { randomCivilian } from '../entities/sectorQueries.ts';
+import type { Rng } from '../types/mechanic.ts';
+import type { Sector, SimulationState, Squad } from '../types/state.ts';
+
+function emptySquad(): Squad {
+  return {
+    members: [], sectorId: 0, trace: 0, lockdownTicks: 0, extractTicks: 0,
+    transitTicks: 0, sprintTicks: 0, holding: false, pendingTargetId: 0,
+  };
+}
+
+function emptyState(): SimulationState {
+  return {
+    tick: 0, phase: 'chooseProfile', paused: false, sectors: [], squad: emptySquad(),
+    anomaly: null, discovery: 0, stability: 100, wallPressed: false,
+    smith: { active: false, siegeTicks: 0, spawnTicks: 0 },
+    log: [], outcome: '', nextEntityId: 1, nextMemberId: 1,
+  };
+}
+
+function createSector(state: SimulationState, id: number, rng: Rng): Sector {
+  const entities = Array.from({ length: SECTOR_WIDTH }, (_, x) => createHuman(state, x, rng));
+  const sector: Sector = {
+    id, entities, disruption: 0, flux: 0, limbo: false,
+    collapsed: false, scanFreezeTicks: 0, radarHeat: 0,
+  };
+  for (let i = 0; i < AGENTS.initialPerSector; i++) {
+    const agent = randomCivilian(sector, rng);
+    if (agent) turnIntoAgent(agent, false);
+  }
+  for (let i = 0; i < CANDIDATES.perSector; i++) seedCandidate(sector, rng);
+  return sector;
+}
+
+export function createState(sectorCount: number, rng: Rng): SimulationState {
+  const state = emptyState();
+  for (let id = 1; id <= sectorCount; id++) state.sectors.push(createSector(state, id, rng));
+  return state;
+}

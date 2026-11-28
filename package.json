@@ -1,0 +1,22 @@
+{
+  "name": "the-matrix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-platform multi-terminal Matrix strategy simulation",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint:lines": "tsx scripts/checkFunctionLength.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify": "npm run typecheck && npm run lint:lines && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9"
+  }
+}
